@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2.0
+
+- Multi-provider engine (`src/chordbinder/providers/`, design in
+  `docs/proveedores.md`): MusicBrainz (recordings, year, album, length),
+  GetSongBPM (key, tempo, time signature), LRCLIB (length, album,
+  instrumental), Musixmatch (licensed lyrics link) and local sources saved by
+  the agent (chords/tabs read on chord sites). Fallback when a provider fails
+  or has no key, cross-checking (a value is verified when two providers
+  agree; disagreements are reported), chord-chart comparison across capo,
+  key and spelling, on-disk cache, per-host rate limits and retries.
+- New commands: `providers`, `lookup`, `contrast`, `prepare` (`fetch-lyrics`
+  is now an alias).
+- `fetch-lyrics` no longer imports lyric text from LRCLIB: LRCLIB's lyrics are
+  user-contributed without a licence, so only its metadata is used and the
+  text is dropped before caching. Copyrighted songs get a QR to a licensed
+  lyrics page; full lyrics only from the user's own text or public domain.
+
 ## 1.1.0
 
 - Added a lyrics-provider adapter with LRCLIB lookup, exact-match validation,

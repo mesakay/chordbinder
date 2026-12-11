@@ -96,21 +96,40 @@ def test_preview_works_with_the_basic_install(tmp_path):
     assert len(list((tmp_path / "png").glob("*.png"))) == 2
 
 
-def test_fetch_lyrics_creates_private_chordpro_song(monkeypatch, tmp_path, capsys):
-    from chordbinder import lyrics
-    from chordbinder.lyrics import LyricsResult
-
-    def fake_get(title, artist, album=None):
-        return LyricsResult("LRCLIB", 123, title, artist, "Album", 210,
-                            "First line\nSecond line\n\nThird stanza")
-    monkeypatch.setattr(lyrics, "get_lyrics", fake_get)
+def test_fetch_lyrics_uses_engine_and_never_copies_lyrics(monkeypatch, tmp_path, capsys):
+    from fake_http import fake_engine_http
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("CHORDBINDER_GETSONGBPM_KEY", "k1")
+    monkeypatch.setenv("CHORDBINDER_MUSIXMATCH_KEY", "k2")
+    fake_engine_http(monkeypatch)
     out = tmp_path / "songs"
-    assert cli.main(["fetch-lyrics", "My Song", "My Artist", "--notation", "Do", "-o", str(out)]) == 0
+    assert cli.main(["fetch-lyrics", "Wonderwall", "Oasis", "--notation", "Do", "-o", str(out)]) == 0
     payload = json.loads(capsys.readouterr().out)
-    assert payload["ok"] is True and payload["lyrics_lines"] == 3
-    song = lib.load(out / "My Artist - My Song.json")
+    assert payload["ok"] is True and payload["lyrics_lines"] == 0
+    song = lib.load(out / "Oasis - Wonderwall.json")
     assert song["notation"] == "latin"
-    assert song["sections"][0]["lines"][0] == {"chordpro": "First line"}
+    assert song["lyrics_url"] == "https://www.musixmatch.com/lyrics/Oasis/Wonderwall"
+    assert song["key"] == "F#m" and song["tempo"] == "87"
+    assert "chordpro" not in json.dumps(song)
+    assert any("getsongbpm.com" in s for s in song["sources"])
+    assert song["notes"] == ["Tonalidad: F#m (sin verificar, getsongbpm)", "Tempo: 87 (sin verificar, getsongbpm)"]
+    assert lib.validate(song) == []
+    # nothing from LRCLIB's lyric text, and no API key, reached the cache
+    cache = "".join(f.read_text(encoding="utf-8") for f in (tmp_path / "my-songbook" / ".cache").rglob("*.json"))
+    assert cache and "SECRET LYRIC LINE" not in cache and "k1" not in cache and "k2" not in cache
+
+
+def test_fetch_lyrics_with_user_text(monkeypatch, tmp_path, capsys):
+    from fake_http import fake_engine_http
+    monkeypatch.chdir(tmp_path)
+    fake_engine_http(monkeypatch)
+    own = tmp_path / "mine.txt"
+    own.write_text("First line\nSecond line\n\nThird stanza\n", encoding="utf-8")
+    out = tmp_path / "songs"
+    assert cli.main(["prepare", "My Song", "My Artist", "--lyrics-file", str(own), "-o", str(out)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["lyrics_lines"] == 3
+    song = lib.load(out / "My Artist - My Song.json")
     assert song["sections"][1]["lines"][0] == {"chordpro": "Third stanza"}
     assert lib.validate(song) == []
 
@@ -126,13 +145,20 @@ def test_notation_aliases_and_config(tmp_path, monkeypatch):
     assert cli.config()["notation"] == "latin"
 
 
-def test_fetch_lyrics_failure_is_reported_without_creating_file(monkeypatch, tmp_path, capsys):
-    from chordbinder import lyrics
-    def fail(*args, **kwargs):
-        raise lyrics.LyricsLookupError("No se encontró una letra para esa combinación.")
-    monkeypatch.setattr(lyrics, "get_lyrics", fail)
+def test_fetch_lyrics_offline_without_cache_still_creates_song(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
     out = tmp_path / "songs"
-    assert cli.main(["fetch-lyrics", "Missing", "Artist", "-o", str(out)]) == 2
+    assert cli.main(["fetch-lyrics", "Missing", "Artist", "--offline", "-o", str(out)]) == 0
     payload = json.loads(capsys.readouterr().out)
-    assert payload["ok"] is False
-    assert not out.exists()
+    assert payload["ok"] is True
+    assert any(a["result"] == "error" for a in payload["attempts"])
+    assert any("sin QR" in n for n in payload["warnings"])
+
+
+def test_existing_song_is_not_overwritten(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    out = tmp_path / "songs"
+    assert cli.main(["prepare", "X", "Y", "--offline", "-o", str(out)]) == 0
+    capsys.readouterr()
+    assert cli.main(["prepare", "X", "Y", "--offline", "-o", str(out)]) == 2
+    assert json.loads(capsys.readouterr().out)["ok"] is False

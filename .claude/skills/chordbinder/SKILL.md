@@ -55,6 +55,15 @@ the end.
 
 ## 2. Research and verification
 
+0. **Start with the provider engine** (no web search needed for this part):
+   `python -m chordbinder lookup "<Title>" "<Artist>"` (artist optional: without
+   it you get the recordings list for question 1.2, and `needs_choice`).
+   It returns, cross-checked between providers, the recordings
+   (MusicBrainz), key / tempo / time signature (GetSongBPM, plus your saved
+   sources), duration and album, a licensed lyrics link (Musixmatch), the
+   sources' URLs and an `attempts` list (which provider failed or has no
+   key: carry on with the rest). `status` per field: `verified` (2+
+   providers agree), `discrepancy` (footnote it), `unverified`.
 1. Search the web for chords, original key, approximate tempo, tuning, and
    tabs for the intro / main riffs / solo.
 2. **Cross-check at least two independent sources.** Prefer official
@@ -71,6 +80,17 @@ the end.
    "unverified" (in the PDF language) — e.g. a tab with
    `"status": "UNVERIFIED – no reliable transcription found"` and no lines.
 6. Record every source with its URL in `sources`.
+7. **Save what you read on each chord site** as one file per source in
+   `my-songbook/sources/<artist>-<title>-<site>.json`:
+   `{"title", "artist", "provider": "cifraclub", "url", "key", "capo",
+   "tempo", "sections": {"intro": ["Em7", "G", ...], "chorus": [...]}}`
+   (chords only, as written on that site, never lyric text). Then
+   `python -m chordbinder lookup "<Title>" "<Artist>"` compares them
+   (`chords.status`, per-section `differences`, capo and key differences are
+   handled). Sections with `single_source` stay unverified unless the
+   original recording confirms them. Chord sites have no public API and their
+   terms don't allow automated downloading: open them one at a time in the
+   browser, like a person would; never loop over a site.
 
 **When a site can't be read.** Many chord sites block automatic reading
 (403) or load the chords with JavaScript, so a plain fetch returns only the
@@ -90,16 +110,29 @@ If you cannot find reliable sources for the song as a whole, do **not** make
 a PDF with doubtful data. Tell the user what you found, what is missing, and
 offer alternatives (another version, chords only without tabs…).
 
-## 3. Lyrics: import into page 1 when available
+## 3. Lyrics and copyright (important)
 
-- Page 1 is the **lyrics + chords sheet**, not a chords-only page with a QR as the default. Before researching the arrangement, try the configured lyrics provider using:
-  `python -m chordbinder fetch-lyrics "<Title>" "<Artist>" --lang <code> --level <level> --notation <C|Do|H>`.
-  Add `--album` when the recording's album is known. The command saves the lyrics to `my-songbook/songs/` as ChordPro lines and records the provider source. It never writes private song files to the public repository.
-- If the command reports multiple possible recordings, no match, an instrumental record, or a provider/network error, do not choose unrelated lyrics or invent text. Try an official artist/publisher page or another provider whose terms permit the intended use. If full lyrics are not available from an appropriate source, tell the user and retain a verified lyrics URL/QR as a fallback, or produce the instrumental/chords-only sheet with that limitation clearly stated.
-- LRCLIB is a best-effort initial provider, not a complete worldwide catalog and not a blanket rights grant. Never bypass authentication, paywalls, robots/access restrictions, or copy-protection. Do not claim a provider has licensed a lyric unless that provider's terms or a contract confirms it. Keep imported lyrics in `my-songbook/`; never commit them to this public repository.
-- When full lyrics are available for the user's permitted use, keep every line in its original language and spelling. Add the researched chords inline in ChordPro form (`A[G]mazing grace`), placing each chord immediately before the syllable where it changes. Do not translate lyrics. Preserve stanza breaks; repeated sections may be labelled and counted only when that does not remove unique lyric content.
-- The renderer places inline lyrics and chords on page 1. It suppresses the redundant lyrics QR when inline lyrics are present. When there are no inline lyrics, `lyrics_url` may be printed as a QR fallback.
-- Public-domain songs may include full lyrics; set `"license": "public-domain"` and cite the basis. Do not put copyrighted lyrics, tabs or PDFs in `examples/` or elsewhere in the public repository.
+Most songs are copyrighted. **Do not reproduce their lyrics, not even a few
+words per line**, and never copy lyrics from a site without a licence (LRCLIB,
+chord sites, lyric aggregators). This is a fixed rule of the tool; if the user
+insists, explain it in one sentence and move on.
+
+- Create the song file with
+  `python -m chordbinder prepare "<Title>" "<Artist>" --lang <code> --level <level> --notation <C|Do|H>`
+  (`fetch-lyrics` is the same command). It fills key, tempo, album, sources
+  and `lyrics_url`: a QR code to a **licensed** lyrics page (Musixmatch, or
+  one you verified on the artist's official site), so the player sings from
+  the phone while reading the chords on paper. It never copies lyric text.
+- Cues are structural, never lyric text: repeats and bar counts
+  (`"(x2)"`, `"2 bars each"`, `"instrumental"`, `"tab, page 2"`).
+- Full lyrics only when the user gives the text on their own (saved in
+  `my-songbook/lyrics/<Artist> - <Title>.txt`, picked up by `prepare`, or
+  `--lyrics-file`) or the song is public domain (`"license": "public-domain"`,
+  cite why). Do not ask the user to paste lyrics. Then write every line as a
+  `chordpro` line (`"A[G]mazing grace"`), each chord right before the syllable
+  where it changes. Keep the text exactly as given. The renderer drops the
+  QR when the lyrics are printed.
+- Never commit anything under `my-songbook/` to the public repository.
 
 ## 4. Playing level (beginner / intermediate / advanced)
 
@@ -162,8 +195,8 @@ python -m chordbinder index my-songbook/songs                   # updates my-son
   diagrams, characters no font can draw) and every fit error (shorten repeats)
   and build again.
 - **Look at the PNG previews** of both pages: page 1 has the song lyrics with
-  chords over the right syllables, and page 2 has chord diagrams and verified
-  intro/riff/solo tabs. Nothing is cut. Fix and rebuild if not.
+  chords over the right syllables (or the chords with the lyrics QR), and
+  page 2 has chord diagrams and verified intro/riff/solo tabs. Nothing is cut. Fix and rebuild if not.
 - PDFs go to `output_dir` from the config, or `my-songbook/pdf/`, named
   `Artist - Title.pdf`.
 

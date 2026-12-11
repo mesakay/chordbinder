@@ -27,7 +27,7 @@ podés decirlo todo junto: `Wonderwall Oasis principiante`. En principiante van 
 versiones fáciles, capo si ayuda y solo el riff principal; en avanzado, las
 posiciones originales y la tablatura completa, con el solo.
 
-**Página 1 imprime la letra con los acordes alineados sobre las sílabas** cuando el proveedor encuentra una coincidencia utilizable. La búsqueda inicial consulta LRCLIB y conserva el registro de origen en el JSON privado. Si no hay letra disponible, el agente debe indicarlo y puede dejar un QR a una página externa verificable como alternativa; no inventa letras ni selecciona versiones dudosas.
+**Página 1 tiene los acordes, con la letra debajo cuando se puede imprimir** (dominio público o tu propio texto en `my-songbook/lyrics/`). En temas con derechos de autor ChordBinder no copia la letra: la hoja trae un QR a una página con licencia (Musixmatch o el sitio del artista), para cantar desde el celular mientras leés los acordes en papel.
 
 **Página 2 contiene los diagramas de acordes y las tablaturas** de la introducción, riffs y solos que se puedan verificar. Si una parte no tiene una transcripción fiable, se marca como no verificada en vez de inventarla.
 
@@ -65,12 +65,15 @@ Con `"notation": "latin"` los acordes salen como Do, Re, Mi. También podés ele
 
 ## Sobre las letras
 
-La búsqueda de letras usa un adaptador de proveedor (actualmente LRCLIB). Con `chordbinder fetch-lyrics "Tema" "Artista"` la letra encontrada se importa al cancionero privado como líneas ChordPro, listas para que el agente ubique los acordes. La disponibilidad, coincidencia de versión y condiciones de uso dependen del proveedor y de cada canción; LRCLIB no contiene todo el repertorio mundial. El proyecto no elude controles de acceso ni debe publicar letras protegidas en el repositorio. Para ampliar cobertura se pueden integrar proveedores oficiales/licenciados mediante `src/chordbinder/lyrics.py`.
+**Motor multi-proveedor.** ChordBinder no depende de una sola base: `chordbinder lookup "Tema" "Artista"` consulta varios proveedores (MusicBrainz para las versiones, GetSongBPM para tonalidad y tempo, LRCLIB para la duración, Musixmatch para el enlace a la letra con licencia, y las fuentes de acordes que el agente guardó en `my-songbook/sources/`), pasa al siguiente si uno falla y contrasta las respuestas: un dato queda *verificado* solo si coinciden dos proveedores. Guarda caché en disco y respeta el límite de consultas y los términos de cada sitio (`chordbinder providers` los muestra). Diseño: [docs/proveedores.md](docs/proveedores.md). Claves gratuitas opcionales: `CHORDBINDER_GETSONGBPM_KEY`, `CHORDBINDER_MUSIXMATCH_KEY` (variable de entorno o `my-songbook/config.json` → `provider_keys`).
 
 ## Comandos
 
 ```
-chordbinder fetch-lyrics "Tema" "Artista" --lang es --notation Do  # importa la letra a un JSON privado
+chordbinder providers                         # qué proveedores están listos y sus términos
+chordbinder lookup "Tema" ["Artista"]         # versiones, tonalidad/tempo contrastados, link a la letra
+chordbinder contrast a.json b.json            # comparar acordes de dos fuentes
+chordbinder prepare "Tema" "Artista" --lang es --notation Do  # JSON privado desde el motor (alias: fetch-lyrics)
 chordbinder new "Artista" "Tema" --lang es     # archivo vacío para completar
 chordbinder check tema.json                    # valida y controla que la página 1 entre
 chordbinder build tema.json --png vistas/      # PDF (+ imágenes para revisar)

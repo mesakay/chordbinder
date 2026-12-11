@@ -33,7 +33,7 @@ You can also say it all at once: `Wonderwall Oasis beginner`. Beginners get open
 it helps and only the main riff; advanced players get the original voicings
 and the full tabs, solo included.
 
-**Page 1 prints the lyrics with chords positioned above the matching syllables** whenever a provider returns a usable match. The initial lyrics adapter queries LRCLIB and stores its source record in the private song JSON. If the lyrics are unavailable or the recording match is uncertain, ChordBinder reports that limitation and may provide a verified external lyrics link instead of inventing text.
+**Page 1 has the chords, with the lyrics positioned under them when you may print them** (public domain, or your own text in `my-songbook/lyrics/`). For copyrighted songs ChordBinder doesn't copy lyrics: the sheet prints a QR code to a licensed lyrics page (Musixmatch or the artist's site), so you sing from your phone while reading the chords on paper.
 
 **Page 2 contains chord diagrams and verifiable tablature** for the intro, riffs and solos. Unverified parts are labelled rather than guessed. The search works across genres and languages where sources exist, but no catalog can guarantee every recording in the world.
 
@@ -67,12 +67,15 @@ uploaded (it is in `.gitignore`). To save the PDFs somewhere else, create
 
 ## About lyrics
 
-The lyrics lookup is provider-based (LRCLIB is the initial adapter). Run `chordbinder fetch-lyrics "Title" "Artist"` to import a matching record into a private ChordBinder JSON file as ChordPro lines. The AI agent then researches and places verified chords above the corresponding syllables. Availability, recording match and usage terms depend on the provider and track; LRCLIB does not cover every song. The project does not bypass access controls, and copyrighted lyrics must not be committed to the public repository. Additional official/licensed providers can be integrated in `src/chordbinder/lyrics.py`.
+**Multi-provider engine.** ChordBinder doesn't depend on a single database: `chordbinder lookup "Title" "Artist"` asks several providers (MusicBrainz for recordings, GetSongBPM for key and tempo, LRCLIB for duration, Musixmatch for the licensed lyrics link, plus the chord sources the agent saved in `my-songbook/sources/`), falls back when one fails, and cross-checks the answers: a value is *verified* only when two providers agree. Answers are cached on disk and each site's rate limit and terms of use are respected (`chordbinder providers` lists them). Design: [docs/proveedores.md](docs/proveedores.md). Optional free keys: `CHORDBINDER_GETSONGBPM_KEY`, `CHORDBINDER_MUSIXMATCH_KEY` (environment or `my-songbook/config.json` → `provider_keys`).
 
 ## The command-line tool
 
 ```
-chordbinder fetch-lyrics "Title" "Artist" --lang es --notation Do  # import lyrics to a private song JSON
+chordbinder providers                         # which providers are ready, and their terms
+chordbinder lookup "Title" ["Artist"]         # recordings, key/tempo cross-checked, lyrics link
+chordbinder contrast a.json b.json            # compare two chord sources
+chordbinder prepare "Title" "Artist" --lang es --notation Do  # private song JSON from the engine (alias: fetch-lyrics)
 chordbinder new "Artist" "Title" --lang es     # empty song file to fill
 chordbinder check song.json                    # validate + make sure page 1 fits
 chordbinder build song.json --png previews/    # PDF (+ PNG previews)

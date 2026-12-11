@@ -51,7 +51,8 @@ def test_claude_md_defines_the_three_question_flow():
     assert "Qué tema querés tocar hoy" in text
     assert "Pick the version" in text and "Pick the level" in text
     assert "SKILL.md" in text
-    assert "lyrics with aligned chords" in text
+    assert "chordbinder lookup" in text and "licensed lyrics page" in text
     skill = (ROOT / ".claude" / "skills" / "chordbinder" / "SKILL.md").read_text(encoding="utf-8")
-    assert "fetch-lyrics" in skill
-    assert "Never bypass authentication" in skill
+    assert "fetch-lyrics" in skill and "chordbinder prepare" in skill
+    assert "my-songbook/sources/" in skill
+    assert "never copy lyrics from a site without a licence" in skill

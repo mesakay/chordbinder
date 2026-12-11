@@ -103,25 +103,105 @@ def cmd_check(args):
     return 0 if d["ok"] else 1
 
 
+def _engine(args):
+    from . import providers as PV
+    return PV.build(config(), WORKSPACE, offline=getattr(args, "offline", False),
+                    use_cache=not getattr(args, "no_cache", False),
+                    only=getattr(args, "providers", None))
+
+
+def _query(args):
+    from .providers import Query
+    return Query(title=args.title, artist=getattr(args, "artist", None) or "",
+                 album=getattr(args, "album", None) or "", duration=getattr(args, "duration", None))
+
+
+def cmd_providers(args):
+    from . import providers as PV
+    eng = _engine(args)
+    print(json.dumps(PV.status(eng.providers), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_lookup(args):
+    """Versions, cross-checked key/tempo/duration, chords and the licensed lyrics link."""
+    report = _engine(args).lookup(_query(args))
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_contrast(args):
+    from .providers import ChordChart
+    from .providers.contrast import compare_charts
+    charts = []
+    for path in args.files:
+        d = json.loads(Path(path).read_text(encoding="utf-8"))
+        charts.append(ChordChart(provider=d.get("provider") or Path(path).stem, url=d.get("url", ""),
+                                 key=d.get("key", ""), capo=int(d.get("capo") or 0),
+                                 sections=dict(d.get("sections") or {})))
+    res = compare_charts(charts, args.key)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["status"] == "verified" else 1
+
+
+_STATUS_ES = {"verified": "verificado", "discrepancy": "fuentes con diferencias", "unverified": "sin verificar"}
+
+
 def cmd_fetch_lyrics(args):
-    """Fetch lyrics into a private ChordBinder JSON song file."""
-    try:
-        result = LY.get_lyrics(args.title, args.artist, args.album)
-    except (LY.LyricsLookupError, ValueError) as exc:
-        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
-        return 2
+    """Create the private song file from the provider engine.
+
+    Copyrighted lyric text is not copied: the sheet gets a QR to a licensed
+    lyrics page. Full text only from the user's own file or public domain.
+    """
+    from .providers import Query
+    eng = _engine(args)
+    report = eng.lookup(Query(args.title, args.artist, args.album or ""), with_versions=False)
+    meta = report.get("metadata", {})
 
     lang = args.lang or config().get("lang") or "es"
     level = args.level or config().get("level") or "intermediate"
     song = lib.scaffold(args.artist, args.title, lang, level)
-    song["album"] = result.album or (args.album or "")
-    song["sections"] = LY.lyrics_to_sections(result.plain_lyrics)
-    song["sources"] = [result.source_url, "https://lrclib.net/docs"]
-    song["lyrics_url"] = result.source_url
-    song["notes"] = [
-        f"Letra obtenida de {result.provider} (registro {result.record_id or 'sin ID'}). "
-        "Verificar que corresponda a la versión elegida y completar los acordes, riffs y tablaturas."
-    ]
+    notes = []
+
+    from . import i18n
+    L = i18n.labels(lang)
+
+    def take(field, note=True):
+        r = meta.get(field)
+        if not r:
+            return None
+        if note and r["status"] != "verified":
+            label = L.get(field, field)
+            if r["disagree"]:
+                extra = "; ".join(f"{d['provider']}: {d['value']}" for d in r["disagree"])
+                notes.append(f"{label}: {r['value']} ({', '.join(r['agree'])}). {L['other_sources']}: {extra}")
+            else:
+                notes.append(f"{label}: {r['value']} ({L['unverified']}, {', '.join(r['agree'])})")
+        return r["value"]
+
+    if take("album", note=False):
+        song["album"] = meta["album"]["value"]
+    elif args.album:
+        song["album"] = args.album
+    if take("key"):
+        song["key"] = meta["key"]["value"]
+    if take("tempo"):
+        song["tempo"] = str(meta["tempo"]["value"])
+    instrumental = bool(meta.get("instrumental", {}).get("value"))
+
+    own = None
+    if args.lyrics_file:
+        own = Path(args.lyrics_file)
+    else:
+        from .lyrics import user_lyrics_file
+        own = user_lyrics_file(WORKSPACE, args.artist, args.title)
+    if own:
+        song["sections"] = LY.lyrics_to_sections(own.read_text(encoding="utf-8"))
+    link = report.get("lyrics_link")
+    if link:
+        song["lyrics_url"] = link["url"]
+    song["sources"] = report.get("sources", []) + report.get("attribution", [])
+    song["notes"] = notes
     notation = normalize_notation(args.notation) if args.notation else config().get("notation")
     if notation:
         song["notation"] = notation
@@ -137,9 +217,14 @@ def cmd_fetch_lyrics(args):
         return 2
     lib.save(song, out)
     print(json.dumps({
-        "ok": True, "file": str(out), "title": result.title, "artist": result.artist,
-        "album": result.album, "provider": result.provider, "lyrics_lines": sum(len(x["lines"]) for x in song["sections"]),
-        "message": "Letra importada. Falta contrastar y ubicar acordes, y añadir riffs/tablaturas verificables."
+        "ok": True, "file": str(out), "key": song.get("key"), "tempo": song.get("tempo"),
+        "album": song.get("album"), "lyrics_url": song.get("lyrics_url"),
+        "lyrics_lines": sum(len(x["lines"]) for x in song["sections"]) if own else 0,
+        "chords": report.get("chords", {}).get("status"), "notes": notes, "instrumental": instrumental,
+        "warnings": ([] if song.get("lyrics_url") or own else
+                     ["Sin página de letra con licencia: la hoja sale sin QR de letra."]),
+        "attempts": report.get("attempts", []),
+        "message": "Tema creado. Falta contrastar y ubicar acordes, y añadir riffs/tablaturas verificables."
     }, ensure_ascii=False))
     return 0
 
@@ -267,16 +352,42 @@ def main(argv=None) -> int:
     tr_opts(p)
     p.set_defaults(fn=cmd_check)
 
-    p = sub.add_parser("fetch-lyrics", help="Buscar una letra y crear el tema privado para completar con acordes y tablaturas.")
-    p.add_argument("title", help="Título exacto o aproximado del tema.")
-    p.add_argument("artist", help="Artista o intérprete.")
-    p.add_argument("--album", help="Álbum para mejorar la coincidencia.")
-    p.add_argument("--lang", help="Idioma de los rótulos del PDF (por defecto, config.json o español).")
-    p.add_argument("--level", choices=("beginner", "intermediate", "advanced"), help="Nivel (por defecto, config.json o intermedio).")
-    p.add_argument("--notation", type=normalize_notation, metavar="C|Do|H", help="Nomenclatura de acordes.")
-    p.add_argument("-o", "--out", help="Carpeta de salida (por defecto my-songbook/songs).")
-    p.add_argument("--force", action="store_true", help="Reemplazar un JSON existente con el mismo nombre.")
-    p.set_defaults(fn=cmd_fetch_lyrics)
+    def engine_opts(p):
+        p.add_argument("--offline", action="store_true", help="Sin red: usar solo la caché.")
+        p.add_argument("--no-cache", action="store_true", help="No leer ni escribir la caché.")
+        p.add_argument("--providers", type=lambda v: [x.strip() for x in v.split(",") if x.strip()],
+                       help="Proveedores en orden, separados por comas (por defecto: config.json o todos).")
+
+    p = sub.add_parser("providers", help="Estado y términos de uso de cada proveedor.")
+    engine_opts(p)
+    p.set_defaults(fn=cmd_providers)
+
+    p = sub.add_parser("lookup", help="Versiones, tonalidad/tempo contrastados, acordes y enlace a la letra (JSON).")
+    p.add_argument("title")
+    p.add_argument("artist", nargs="?", default="")
+    p.add_argument("--album")
+    p.add_argument("--duration", type=int, help="Duración en segundos, para elegir la grabación.")
+    engine_opts(p)
+    p.set_defaults(fn=cmd_lookup)
+
+    p = sub.add_parser("contrast", help="Comparar acordes de dos o más fuentes guardadas (my-songbook/sources/*.json).")
+    p.add_argument("files", nargs="+")
+    p.add_argument("--key", help="Tonalidad de referencia.")
+    p.set_defaults(fn=cmd_contrast)
+
+    for name in ("prepare", "fetch-lyrics"):
+        p = sub.add_parser(name, help="Crear el tema privado con datos contrastados y QR a la letra con licencia.")
+        p.add_argument("title", help="Título exacto o aproximado del tema.")
+        p.add_argument("artist", help="Artista o intérprete.")
+        p.add_argument("--album", help="Álbum para mejorar la coincidencia.")
+        p.add_argument("--lyrics-file", help="Texto propio o de dominio público para la letra completa.")
+        p.add_argument("--lang", help="Idioma de los rótulos del PDF (por defecto, config.json o español).")
+        p.add_argument("--level", choices=("beginner", "intermediate", "advanced"), help="Nivel (por defecto, config.json o intermedio).")
+        p.add_argument("--notation", type=normalize_notation, metavar="C|Do|H", help="Nomenclatura de acordes.")
+        p.add_argument("-o", "--out", help="Carpeta de salida (por defecto my-songbook/songs).")
+        p.add_argument("--force", action="store_true", help="Reemplazar un JSON existente con el mismo nombre.")
+        engine_opts(p)
+        p.set_defaults(fn=cmd_fetch_lyrics)
 
     p = sub.add_parser("transpose", help="Write a transposed copy of a song.")
     p.add_argument("song")

@@ -22,7 +22,11 @@ Conversation, always in this order:
 3. **Pick the level.** Ask: beginner, intermediate or advanced (AskUserQuestion,
    or a numbered list), unless they already said it ("Wonderwall
    principiante").
-4. **Build the sheets** without further questions and hand back the PDF. Page 1 should contain lyrics with aligned chords whenever a provider/source permits the intended use; page 2 contains chord diagrams and verified riff/solo tabs. Use the lyrics workflow in SKILL.md section 3. If lyrics are unavailable, explain the gap and use a verified QR fallback rather than inventing lyrics. Never bypass access controls or commit private song files.
+4. **Build the sheets** without further questions and hand back the PDF. Start
+   with `python -m chordbinder lookup` (several providers, cross-checked; see
+   SKILL.md section 2). Copyrighted lyrics can't be copied: the sheet carries
+   a QR code to a licensed lyrics page instead (SKILL.md, section 3). Don't ask
+   the user to paste lyrics.
 
 Only if the user clearly asks about the code (bugs, features, how it works)
 work as a developer: code in `src/chordbinder/`, tests in `tests/` (`pytest`).
