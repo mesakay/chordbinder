@@ -88,3 +88,17 @@ def test_chordpro_alignment():
 def test_chordpro_adjacent_chords_do_not_collide():
     chords, lyric = C.from_chordpro("[Am][G]la")
     assert chords.split() == ["Am", "G"]
+
+
+def test_beginner_gets_easy_shapes_without_full_barre():
+    f = C.shape_for("F", "beginner")
+    assert f["easy"] and "barre" not in f and f["frets"][:2] == [-1, -1]
+    assert "barre" in C.shape_for("F", "intermediate")
+    assert C.shape_for("G", "beginner")["frets"] == [3, 2, 0, 0, 0, 3]
+
+
+def test_capo_suggestion_depends_on_level():
+    chords = ["E", "B", "C#m", "A"]
+    _, _, beginner = C.suggest_capo(chords, level="beginner")
+    _, _, inter = C.suggest_capo(chords, level="intermediate")
+    assert beginner <= inter

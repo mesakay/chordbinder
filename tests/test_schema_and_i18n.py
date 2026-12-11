@@ -44,3 +44,8 @@ def test_no_pdfs_or_private_songs_in_repo():
     assert not [p for p in tracked if p.suffix.lower() == ".pdf"]
     gitignore = (ROOT / ".gitignore").read_text()
     assert "my-songbook/" in gitignore
+
+
+def test_claude_md_says_song_name_means_build_the_sheet():
+    text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    assert "do NOT offer a menu" in text and "SKILL.md" in text

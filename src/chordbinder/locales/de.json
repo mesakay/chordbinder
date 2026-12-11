@@ -42,5 +42,12 @@
     "intermediate": "mittel",
     "hard": "schwer"
   },
-  "continued": "(Forts.)"
+  "continued": "(Forts.)",
+  "level": "Niveau",
+  "levels": {
+    "beginner": "Anfänger",
+    "intermediate": "Mittelstufe",
+    "advanced": "Fortgeschritten"
+  },
+  "easy_shape_note": "* = leichte Version des Akkords, ohne vollen Barré (Anfänger)."
 }

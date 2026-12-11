@@ -42,5 +42,12 @@
     "intermediate": "intermediária",
     "hard": "difícil"
   },
-  "continued": "(cont.)"
+  "continued": "(cont.)",
+  "level": "Nível",
+  "levels": {
+    "beginner": "iniciante",
+    "intermediate": "intermediário",
+    "advanced": "avançado"
+  },
+  "easy_shape_note": "* = versão fácil do acorde, sem pestana completa (nível iniciante)."
 }

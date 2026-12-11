@@ -42,5 +42,12 @@
     "intermediate": "intermedia",
     "hard": "difícil"
   },
-  "continued": "(sigue)"
+  "continued": "(sigue)",
+  "level": "Nivel",
+  "levels": {
+    "beginner": "principiante",
+    "intermediate": "intermedio",
+    "advanced": "avanzado"
+  },
+  "easy_shape_note": "* = versión fácil del acorde, sin cejilla completa (nivel principiante)."
 }

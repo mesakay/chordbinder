@@ -150,3 +150,15 @@ def test_unverified_section_without_chords(tmp_path):
     out, rep = build(song, tmp_path)
     with pdfplumber.open(out) as pdf:
         assert "UNVERIFIED" in pdf.pages[0].extract_text()
+
+
+@pytest.mark.parametrize("level,label", [("beginner", "principiante"), ("advanced", "avanzado")])
+def test_level_is_shown_and_changes_diagrams(level, label, tmp_path):
+    song = long_song(1, 2)
+    song["sections"][0]["lines"][0]["chords"] = "F   Bm   G"
+    song["level"] = level
+    out, rep = build(song, tmp_path, lang="es")
+    with pdfplumber.open(out) as pdf:
+        p1, p2 = pdf.pages[0].extract_text(), pdf.pages[1].extract_text()
+    assert "Nivel: " + label in p1
+    assert ("versión fácil" in p2) == (level == "beginner")

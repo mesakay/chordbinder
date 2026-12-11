@@ -166,7 +166,7 @@ def resolve_shapes(s: dict) -> tuple[list[dict], list[str]]:
             out += [with_fingers(given[i]) for i in mine]
             done.update(mine)
             continue
-        sh = C.shape_for(n)
+        sh = C.shape_for(n, s.get("level", "intermediate"))
         if sh:
             out.append(sh)
         else:
@@ -217,6 +217,8 @@ def meta_rows(song: Song) -> list[tuple[str, str]]:
             rows.append((L["capo"], v))
         else:
             rows.append((L["capo"], L["no_capo"]))
+    if s.get("level"):
+        rows.append((L["level"], L["levels"].get(s["level"], s["level"])))
     if s.get("tuning"):
         t = s["tuning"]
         rows.append((L["tuning"], L["standard_tuning"] if t.lower() in ("standard", "e a d g b e", "eadgbe") else t))
@@ -471,7 +473,7 @@ def chord_diagram(c, song: Song, ch: dict, x: float, y: float):
     gy0 = y - 0.95 * cm
     nf = 4
     sy = (h - 1.35 * cm) / nf
-    F.draw(c, gx0 + gw / 2, y - 0.3 * cm, song.n(ch["name"]), "Sans-B", 10, align="center")
+    F.draw(c, gx0 + gw / 2, y - 0.3 * cm, song.n(ch["name"]) + (" *" if ch.get("easy") else ""), "Sans-B", 10, align="center")
     if "frets" not in ch:
         c.setLineWidth(0.5)
         c.setDash(2, 2)
@@ -535,8 +537,11 @@ def page2(c, song: Song, rep: Report, page_no=None):
     c.setLineWidth(1)
     c.line(M, y, W - M, y)
     y -= 12
-    y = draw_block(c, [s.get("chord_shapes_note") or L["chord_shapes_note"]], M, y, W - 2 * M, 8, "Sans-I") + 6
     shapes, missing = resolve_shapes(s)
+    note = [s.get("chord_shapes_note") or L["chord_shapes_note"]]
+    if any(sh.get("easy") for sh in shapes):
+        note.append(L["easy_shape_note"])
+    y = draw_block(c, note, M, y, W - 2 * M, 8, "Sans-I") + 6
     rep.missing_shapes = missing
     per_row = 5 if len(shapes) <= 10 else 6
     bw = (W - 2 * M) / per_row

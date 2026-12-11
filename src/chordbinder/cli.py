@@ -20,7 +20,7 @@ WORKSPACE = Path("my-songbook")
 
 def config() -> dict:
     """Optional user settings in my-songbook/config.json:
-    {"lang": "es", "notation": "american", "output_dir": "C:/Users/me/songbook"}"""
+    {"lang": "es", "notation": "american", "level": "intermediate", "output_dir": "C:/Users/me/songbook"}"""
     p = WORKSPACE / "config.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
@@ -96,10 +96,12 @@ def cmd_transpose(args):
 
 
 def cmd_capo(args):
-    used = R.all_chords(_load_checked(args.song))
-    capo, shapes, score = C.suggest_capo(used)
+    song = _load_checked(args.song)
+    level = args.level or song.get("level") or config().get("level") or "intermediate"
+    used = R.all_chords(song)
+    capo, shapes, score = C.suggest_capo(used, level=level)
     print(json.dumps({"chords": used, "capo": capo, "shapes": shapes, "score": score,
-                      "score_without_capo": sum(C.difficulty(C.shape_for(c)) for c in used)}, ensure_ascii=False))
+                      "level": level, "score_without_capo": sum(C.difficulty(C.shape_for(c, level)) for c in used)}, ensure_ascii=False))
     return 0
 
 
@@ -135,7 +137,7 @@ def cmd_migrate(args):
 
 
 def cmd_new(args):
-    s = lib.scaffold(args.artist, args.title, args.lang)
+    s = lib.scaffold(args.artist, args.title, args.lang, args.level)
     folder = Path(args.out or WORKSPACE / "songs")
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / (R.safe_filename(f"{args.artist} - {args.title}") + ".json")
@@ -212,6 +214,7 @@ def main(argv=None) -> int:
 
     p = sub.add_parser("capo", help="Suggest the most comfortable capo position.")
     p.add_argument("song")
+    p.add_argument("--level", choices=("beginner", "intermediate", "advanced"))
     p.set_defaults(fn=cmd_capo)
 
     p = sub.add_parser("index", help="Write index.md for a folder of songs.")
@@ -236,6 +239,7 @@ def main(argv=None) -> int:
     p.add_argument("artist")
     p.add_argument("title")
     p.add_argument("--lang", default="en")
+    p.add_argument("--level", choices=("beginner", "intermediate", "advanced"), default="intermediate")
     p.add_argument("-o", "--out")
     p.set_defaults(fn=cmd_new)
 

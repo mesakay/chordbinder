@@ -21,6 +21,11 @@ El agente es una skill de [Claude Code](https://claude.com/claude-code)
 (`.claude/skills/chordbinder/SKILL.md`). El generador de PDF es una herramienta
 chica en Python (`chordbinder`) que también se puede usar sola.
 
+Si querés, agregá el nivel: `Wonderwall principiante`, `Wonderwall avanzado`
+(si no decís nada, es intermedio). En principiante van acordes abiertos,
+versiones fáciles, capo si ayuda y solo el riff principal; en avanzado, las
+posiciones originales y la tablatura completa, con el solo.
+
 Solo te pregunta algo cuando un título corresponde a canciones distintas de
 distintos artistas. Todo lo demás (qué versión, capo, adaptaciones) lo decide
 y te lo cuenta al final.

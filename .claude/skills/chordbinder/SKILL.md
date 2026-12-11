@@ -1,6 +1,6 @@
 ---
 name: chordbinder
-description: Make a printable two-page guitar sheet (chords + tabs) for a song the user names, in the user's language. Use whenever the user gives a song title (with or without artist), asks to transpose a song, or asks for their full songbook.
+description: Make a printable two-page guitar sheet (chords + tabs) for a song the user names, in the user's language and at their level (beginner, intermediate or advanced). Use whenever the user gives a song title (with or without artist or level), asks to transpose a song, or asks for their full songbook. Start working immediately; never answer a song name with a menu.
 ---
 
 # ChordBinder – guitar songbook agent
@@ -99,22 +99,36 @@ song).
   set `"license": "public-domain"` and cite why.
 - Never commit anything under `my-songbook/` to the public repository.
 
-## 4. Playing level (intermediate)
+## 4. Playing level (beginner / intermediate / advanced)
 
-- Open chords and common barre chords. Don't simplify to beginner level, and
-  don't add jazz extensions the recording doesn't need.
-- If the song uses very hard chords, add an intermediate adaptation and say in
-  `notes` exactly what changed versus the original.
-- Run `python -m chordbinder capo <song.json>`. If a capo makes it clearly easier, write
-  that as a suggestion in `notes` but keep the original key in `key`. If the
-  recording itself uses a capo, use `capo` + `shapes_key` and write chords as
-  shapes.
-- Strumming pattern (`strum`) only if a reliable source gives it.
+Pick the level **without asking**:
+1. from the request ("Wonderwall principiante", "Hotel California advanced",
+   "fácil", "easy", "pro"…);
+2. otherwise `level` in `my-songbook/config.json`;
+3. otherwise **intermediate**.
+
+Write it in the song file (`"level": "beginner" | "intermediate" | "advanced"`)
+and adapt the research and the sheet:
+
+| | beginner | intermediate | advanced |
+|---|---|---|---|
+| Chords | open chords; use a capo (`python -m chordbinder capo <song> --level beginner`) to avoid barre chords; the tool draws easy versions of F, Bm, F#m… automatically (marked *) | open + common barre chords | the recording's voicings, extensions and inversions (sus, add9, slash chords) |
+| Strumming | one simple pattern if a source gives it, else "↓ ↓ ↓ ↓" per bar marked as a basic suggestion | the song's pattern if reliably known | the song's pattern and accents |
+| Tabs | only the main riff, simplified to single notes if needed (say so); no solo | intro, riffs | intro, riffs **and** solo, with all techniques |
+| Sources | prefer "easy"/"simplified" versions that still match the recording's harmony | well-rated standard transcriptions | official/accurate transcriptions (Songsterr, official tab books) |
+
+Any simplification must be stated in `notes` ("Original: Bm7add11; here: Bm7").
+Never simplify by changing the harmony beyond recognition.
+
+Capo: keep the original key in `key`. If the recording itself uses a capo,
+use `capo` + `shapes_key` and write the chords as shapes. If you suggest a
+capo only to make it easier, write the suggestion in `notes`, or for
+beginners write the sheet with the capo (`capo` + `shapes_key`) and say so.
 
 ## 5. Writing the song file
 
 ```
-python -m chordbinder new "<Artist>" "<Title>" --lang <code>     # creates my-songbook/songs/<Artist> - <Title>.json
+python -m chordbinder new "<Artist>" "<Title>" --lang <code> --level <level>   # creates my-songbook/songs/<Artist> - <Title>.json
 ```
 
 Fill it following `src/chordbinder/schema/song.schema.json` (see

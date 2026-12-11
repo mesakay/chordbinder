@@ -42,5 +42,12 @@
     "intermediate": "intermédiaire",
     "hard": "difficile"
   },
-  "continued": "(suite)"
+  "continued": "(suite)",
+  "level": "Niveau",
+  "levels": {
+    "beginner": "débutant",
+    "intermediate": "intermédiaire",
+    "advanced": "avancé"
+  },
+  "easy_shape_note": "* = version facile de l'accord, sans barré complet (niveau débutant)."
 }

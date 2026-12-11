@@ -42,5 +42,12 @@
     "intermediate": "intermediate",
     "hard": "hard"
   },
-  "continued": "(cont.)"
+  "continued": "(cont.)",
+  "level": "Level",
+  "levels": {
+    "beginner": "beginner",
+    "intermediate": "intermediate",
+    "advanced": "advanced"
+  },
+  "easy_shape_note": "* = easy version of the chord, without a full barre (beginner level)."
 }

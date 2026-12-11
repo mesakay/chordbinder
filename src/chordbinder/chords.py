@@ -210,6 +210,22 @@ OPEN_SHAPES: dict[str, tuple[list[int], list[int]]] = {
     "Am/G": ([3, 0, 2, 2, 1, 0], [4, 0, 2, 3, 1, 0]),
 }
 
+# Easier versions of common barre chords, for beginners (fewer strings,
+# no full barre). The sheet notes that they are simplified.
+EASY_SHAPES: dict[str, tuple[list[int], list[int]]] = {
+    "F": ([X, X, 3, 2, 1, 1], [0, 0, 3, 2, 1, 1]),
+    "Fmaj7": ([X, X, 3, 2, 1, 0], [0, 0, 3, 2, 1, 0]),
+    "Bm": ([X, X, 4, 4, 3, 2], [0, 0, 3, 4, 2, 1]),
+    "Bm7": ([X, 2, 0, 2, 0, 2], [0, 1, 0, 2, 0, 3]),
+    "F#m": ([X, X, 4, 2, 2, 2], [0, 0, 3, 1, 1, 1]),
+    "B": ([X, X, 4, 4, 4, 2], [0, 0, 2, 3, 4, 1]),
+    "Bb": ([X, X, 3, 3, 3, 1], [0, 0, 2, 3, 4, 1]),
+    "C#m": ([X, X, 2, 1, 2, 0], [0, 0, 2, 1, 3, 0]),
+    "Gm": ([X, X, 0, 3, 3, 3], [0, 0, 0, 2, 3, 4]),
+    "Cm": ([X, X, 5, 5, 4, 3], [0, 0, 3, 4, 2, 1]),
+    "G#m": ([X, X, 6, 4, 4, 4], [0, 0, 3, 1, 1, 1]),
+}
+
 # Movable shapes: (offsets relative to the root fret, fingers, barre strings or None)
 E_SHAPES = {
     "": ([0, 2, 2, 1, 0, 0], [1, 3, 4, 2, 1, 1], (1, 6)),
@@ -240,12 +256,19 @@ def _movable(offsets, fingers, barre, fret):
     return shape
 
 
-def shape_for(token: str) -> dict | None:
+def shape_for(token: str, level: str = "intermediate") -> dict | None:
     """A playable shape for a chord symbol, preferring open chords, then the
-    lowest barre. Returns None when the chord is not in the library."""
+    lowest barre. For beginners, easier partial shapes replace common barre
+    chords (marked with "easy": True). Returns None when the chord is not in
+    the library."""
     ch = parse(token)
     if not ch:
         return None
+    if level == "beginner":
+        for name in (str(ch), FLATS[ch.pc] + ch.suffix, SHARPS[ch.pc] + ch.suffix):
+            if name in EASY_SHAPES:
+                frets, fingers = EASY_SHAPES[name]
+                return {"name": token, "frets": list(frets), "fingers": list(fingers), "easy": True}
     for name in (str(ch), FLATS[ch.pc] + ch.suffix + ("/" + ch.bass if ch.bass else ""),
                  SHARPS[ch.pc] + ch.suffix + ("/" + ch.bass if ch.bass else "")):
         if name in OPEN_SHAPES:
@@ -279,14 +302,14 @@ def difficulty(shape: dict | None) -> int:
     return 0 if min([f for f in shape["frets"] if f >= 0] or [0]) == 0 else 1
 
 
-def suggest_capo(chord_names: list[str], max_capo: int = 7) -> tuple[int, list[str], int]:
+def suggest_capo(chord_names: list[str], max_capo: int = 7, level: str = "intermediate") -> tuple[int, list[str], int]:
     """Best capo position for a set of chords (American notation).
     Returns (capo, shapes to play, difficulty score). Ties keep the lower capo."""
     best = None
     for capo in range(0, max_capo + 1):
         shapes = [transpose_chord(c, -capo, flats=False) for c in chord_names]
         # prefer the friendliest enharmonic spelling for lookups
-        score = sum(difficulty(shape_for(s)) for s in shapes)
+        score = sum(difficulty(shape_for(s, level)) for s in shapes)
         if best is None or score < best[2]:
             best = (capo, shapes, score)
     return best

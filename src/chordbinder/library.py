@@ -156,12 +156,12 @@ def migrate_legacy(old: dict, lang: str = "es") -> dict:
     return new
 
 
-def scaffold(artist: str, title: str, lang: str) -> dict:
+def scaffold(artist: str, title: str, lang: str, level: str = "intermediate") -> dict:
     """Empty song file for the agent to fill."""
     return {
         "schema_version": 1, "lang": i18n.normalize(lang), "title": title, "artist": artist,
         "version": "", "key": "", "capo": 0, "tuning": "standard", "tempo": "",
-        "difficulty": "intermediate", "added": date.today().isoformat(),
+        "level": level, "difficulty": level, "added": date.today().isoformat(),
         "sections": [{"type": "intro", "lines": [{"chords": "", "cue": ""}]}],
         "notes": [], "tabs": [], "sources": [],
     }

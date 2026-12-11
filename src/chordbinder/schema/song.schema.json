@@ -429,6 +429,14 @@
       "items": {
         "type": "string"
       }
+    },
+    "level": {
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "description": "Who the sheet is for. beginner: open chords and easy shapes, simple strumming, short riffs. intermediate: common barre chords. advanced: original voicings, full tabs and solos."
     }
   },
   "required": [
