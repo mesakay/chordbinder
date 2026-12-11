@@ -259,3 +259,44 @@ def test_providers_status_lists_terms(tmp_path):
 def test_config_order_and_disable(tmp_path):
     eng = PV.build({"providers": ["lrclib", "musicbrainz"], "providers_disabled": ["lrclib"]}, tmp_path)
     assert eng.order == ["musicbrainz"]
+
+
+def _rec(rid, artist, album, date, n_releases=1, secondary=None, dis="", status="Official", length=250000):
+    rels = [{"title": album, "date": date, "status": status,
+             "release-group": {"primary-type": "Album", "secondary-types": secondary or []}}]
+    rels += [{"title": f"{album} (reissue {i})", "date": "2020", "status": "Official",
+              "release-group": {"primary-type": "Album", "secondary-types": ["Compilation"]}}
+             for i in range(n_releases - 1)]
+    return {"id": rid, "score": 100, "title": "Wonderwall", "length": length, "disambiguation": dis,
+            "first-release-date": date, "artist-credit": [{"name": artist}], "releases": rels}
+
+
+def test_without_artist_the_famous_original_is_found_past_the_covers(tmp_path):
+    from urllib.parse import unquote_plus
+    loose = {"recordings": [
+        _rec("c1", "The Cooltrane Quartet", "Cool Jazz Blends", "2014", 9),
+        _rec("c2", "Straight No Chaser", "With a Twist", "2010", 7),
+        _rec("o1", "Oasis", "Sound Check Volume 2", "1996", 1, status="Promotion"),
+        _rec("o2", "Oasis", "Live Forever", "1996", 2, secondary=["Live"]),
+        _rec("o3", "Oasis", "Knebworth", "1996", 1, dis="live, 1996-08-10"),
+        _rec("d1", "Danni Carlos", "Ao Vivo", "2005", 3),
+        _rec("x1", "Someone", "Alive in Spirit", "2001", 1),
+    ]}
+    oasis = {"recordings": [_rec("o9", "Oasis", "(What's the Story) Morning Glory?", "1995-10-02", 323, length=258773),
+                            _rec("o8", "Oasis", "Summertime: The Mixtape, Volume 4", "2013", 1,
+                                 dis="part of “Summertime: The Mixtape, 4” DJ-mix")]}
+
+    def mb(url):
+        q = unquote_plus(url)
+        if 'artist:"Oasis"' in q:
+            return oasis
+        if "artist:" in q:
+            return {"recordings": []}
+        return loose
+    eng, _, _ = engine(tmp_path, FakeWeb({"musicbrainz.org": mb}))
+    vs = eng.versions(Query("Wonderwall"))
+    assert (vs[0]["artist"], vs[0]["year"], vs[0]["album"]) == ("Oasis", "1995", "(What's the Story) Morning Glory?")
+    assert vs[0]["earliest"] is True
+    assert not any(v["artist"] == "Danni Carlos" for v in vs)          # "Ao Vivo" is live
+    assert any(v["album"] == "Alive in Spirit" for v in vs)             # "Alive" is not "live"
+    assert not any("Mixtape" in v["album"] for v in vs)

@@ -14,6 +14,7 @@ live, sound checks, remasters, compilations). The original is found by:
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import replace
 from urllib.parse import urlencode
 
@@ -22,7 +23,15 @@ from .http import DAY
 from .match import matches, norm
 
 API = "https://musicbrainz.org/ws/2/recording"
-_NOT_STUDIO = {"Live", "Remix", "DJ-mix", "Demo", "Interview", "Spokenword", "Audio drama"}
+_NOT_STUDIO = {"Live", "Remix", "DJ-mix", "Demo", "Interview", "Spokenword", "Audio drama", "Mixtape/Street"}
+_LIVE_WORDS = ("live", "en vivo", "ao vivo", "en directo", "dal vivo", "unplugged", "sound check", "soundcheck")
+_SKIP_WORDS = _LIVE_WORDS + ("demo", "rehearsal", "dj-mix", "dj mix", "mixtape", "remix", "karaoke",
+                             "a cappella", "acapella", "8-bit", "lullaby", "tribute")
+
+
+def _has(text: str, words) -> bool:
+    t = (text or "").casefold()
+    return any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", t) for w in words)
 
 
 def _lucene(text: str) -> str:
@@ -41,17 +50,46 @@ class MusicBrainz(Provider):
         data = self.http.get_json(url, ttl=7 * DAY, interval=self.terms.rate_limit_s, provider=self.name)
         return (data or {}).get("recordings") or []
 
-    def _search(self, q: Query) -> list[dict]:
-        parts = [f"recording:{_lucene(q.title)}"]
-        if q.artist:
-            parts.append(f"artist:{_lucene(q.artist)}")
-        base = " AND ".join(parts)
-        seen, out = set(), []
-        try:   # official albums first: that's where the studio original lives
-            strict = self._get(base + " AND status:official AND primarytype:album")
+    def _query(self, title: str, artist: str = "") -> str:
+        parts = [f"recording:{_lucene(title)}"]
+        if artist:
+            parts.append(f"artist:{_lucene(artist)}")
+        return " AND ".join(parts)
+
+    def _strict(self, title: str, artist: str) -> list[dict]:
+        """Official album releases only: where the studio original lives."""
+        try:
+            return self._get(self._query(title, artist) + " AND status:official AND primarytype:album")
         except ProviderError:
-            strict = []
-        for rec in strict + self._get(base):
+            return []
+
+    def _search(self, q: Query) -> list[dict]:
+        if q.artist:
+            recs = self._strict(q.title, q.artist)
+            if not any(self._classify(r)[0] == "studio" for r in recs):
+                recs = recs + self._get(self._query(q.title, q.artist))   # e.g. only ever a single
+            return self._dedupe(recs)
+        # No artist: a famous song's original is often past the first page,
+        # buried under hundreds of covers. Find the artists who recorded the
+        # title most often, then ask for each of them.
+        loose = self._get(self._query(q.title))
+        weight: dict[str, list] = {}
+        for rec in loose:
+            a = self._artist(rec)
+            if a and matches(q.title, "", rec.get("title", ""), a):
+                w = weight.setdefault(a, [0, 0])
+                w[0] += 1
+                w[1] += len(rec.get("releases") or [])
+        top = sorted(weight, key=lambda a: weight[a], reverse=True)[:4]
+        recs = list(loose)
+        for a in top:
+            recs += self._strict(q.title, a)
+        return self._dedupe(recs)
+
+    @staticmethod
+    def _dedupe(recs: list[dict]) -> list[dict]:
+        seen, out = set(), []
+        for rec in recs:
             if rec.get("id") not in seen:
                 seen.add(rec.get("id"))
                 out.append(rec)
@@ -73,7 +111,7 @@ class MusicBrainz(Provider):
                 continue                      # promotion, bootleg, pseudo-release
             rg = rel.get("release-group") or {}
             sec = set(rg.get("secondary-types") or [])
-            if sec & _NOT_STUDIO:
+            if sec & _NOT_STUDIO or _has(rel.get("title", ""), _LIVE_WORDS):
                 continue
             (comp if "Compilation" in sec else studio).append(rel)
         key = lambda r: r.get("date") or "9999"
@@ -92,7 +130,7 @@ class MusicBrainz(Provider):
             if not score:
                 continue
             dis = (rec.get("disambiguation") or "").strip()
-            if any(w in dis.casefold() for w in ("live", "demo", "sound check", "soundcheck", "rehearsal")):
+            if _has(dis, _SKIP_WORDS):
                 continue
             kind, rel = self._classify(rec)
             if kind == "live":
