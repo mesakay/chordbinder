@@ -64,3 +64,33 @@ def test_reports_survive_a_cp1252_console(tmp_path):
                        capture_output=True, env=env)
     assert r.returncode in (0, 1), r.stderr.decode("utf-8", "replace")
     assert "Песня" in r.stdout.decode("utf-8")
+
+
+def test_check_uses_the_same_config_as_build(tmp_path, monkeypatch, capsys):
+    """check must measure with the notation/language build will use."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "my-songbook").mkdir()
+    (tmp_path / "my-songbook" / "config.json").write_text('{"lang": "es", "notation": "latin"}', encoding="utf-8")
+    song = {"title": "T", "artist": "A", "sections": [{"type": "verse", "lines": [{"chords": "G7 C", "cue": "…"}]}]}
+    f = tmp_path / "s.json"
+    f.write_text(json.dumps(song), encoding="utf-8")
+    from chordbinder import render as R
+    seen = {}
+    real = R.draw_song
+
+    def spy(c, s, lang=None, notation=None, **kw):
+        seen["lang"], seen["notation"] = lang, notation
+        return real(c, s, lang, notation, **kw)
+    monkeypatch.setattr(R, "draw_song", spy)
+    assert cli.main(["check", str(f)]) == 0
+    assert seen == {"lang": "es", "notation": "latin"}
+
+
+def test_preview_works_with_the_basic_install(tmp_path):
+    """The agent always looks at PNG previews: they must not need extras."""
+    from importlib.metadata import requires
+    deps = " ".join(r for r in requires("chordbinder") if "extra ==" not in r)
+    assert "pypdfium2" in deps and "pillow" in deps
+    out = tmp_path / "pdf"
+    assert cli.main(["build", str(EXAMPLES / "amazing-grace.json"), "-o", str(out), "--png", str(tmp_path / "png")]) == 0
+    assert len(list((tmp_path / "png").glob("*.png"))) == 2

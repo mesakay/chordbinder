@@ -3,9 +3,12 @@
     "allow": [
       "WebSearch",
       "WebFetch",
-      "Bash(chordbinder:*)",
       "Bash(python -m chordbinder:*)",
       "Bash(python3 -m chordbinder:*)",
+      "Bash(py -m chordbinder:*)",
+      "Bash(chordbinder:*)",
+      "Bash(python -m pip install -e .:*)",
+      "Bash(py -m pip install -e .:*)",
       "Bash(pip install -e .:*)",
       "Read(./**)",
       "Edit(./my-songbook/**)"

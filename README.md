@@ -39,9 +39,10 @@ tells you.
    ```
    git clone https://github.com/<you>/chordbinder.git
    cd chordbinder
-   pip install -e .
+   python -m pip install -e .
    ```
-   (To also run the tests: `pip install -e ".[dev]"` and then `pytest`.)
+   On Windows, if `python` is not found, use `py` instead of `python`.
+   (To also run the tests: `python -m pip install -e ".[dev]"` and then `python -m pytest`.)
 3. Open Claude Code in that folder (`claude`) and type the name of a song,
    in any language.
 

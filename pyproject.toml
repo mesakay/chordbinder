@@ -9,11 +9,10 @@ description = "Your own guitar songbook: an AI agent finds and verifies chords a
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"
-dependencies = ["reportlab>=3.6", "jsonschema>=4.0"]
+dependencies = ["reportlab>=3.6", "jsonschema>=4.0", "pypdfium2>=4.0", "pillow"]
 
 [project.optional-dependencies]
-preview = ["pypdfium2>=4.0", "pillow"]
-dev = ["pytest>=7", "pdfplumber>=0.10", "pypdfium2>=4.0", "pillow"]
+dev = ["pytest>=7", "pdfplumber>=0.10"]
 
 [project.scripts]
 chordbinder = "chordbinder.cli:main"

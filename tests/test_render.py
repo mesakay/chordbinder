@@ -109,3 +109,21 @@ def test_non_latin_scripts(tmp_path):
     if R.F._find_fallback() is None:
         pytest.skip("no CJK TrueType font installed")
     assert rep.unsupported_chars == []
+
+
+def test_one_very_long_section_is_split_across_columns(tmp_path):
+    """A single 50-line section must still fit (cut inside the section)."""
+    song = long_song(1, 50)
+    out, rep = build(song, tmp_path)
+    assert rep.columns == 2 and rep.font_size >= R.MIN_FS
+    with pdfplumber.open(out) as pdf:
+        assert len(pdf.pages) == 2
+        chars_inside_margins(pdf.pages[0])
+        assert "(cont.)" in pdf.pages[0].extract_text()
+
+
+def test_continued_label_is_translated(tmp_path):
+    song = long_song(1, 50)
+    out, _ = build(song, tmp_path, lang="es")
+    with pdfplumber.open(out) as pdf:
+        assert "(sigue)" in pdf.pages[0].extract_text()

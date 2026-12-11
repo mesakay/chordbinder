@@ -33,9 +33,10 @@ y te lo cuenta al final.
    ```
    git clone https://github.com/<vos>/chordbinder.git
    cd chordbinder
-   pip install -e .
+   python -m pip install -e .
    ```
-   (Para correr también las pruebas: `pip install -e ".[dev]"` y después `pytest`.)
+   En Windows, si no encuentra `python`, usá `py` en su lugar.
+   (Para correr también las pruebas: `python -m pip install -e ".[dev]"` y después `python -m pytest`.)
 3. Abrí Claude Code en esa carpeta (`claude`) y escribí el nombre de un tema.
 
 Tus temas, PDFs y preferencias quedan en `my-songbook/`, que nunca se sube

@@ -21,8 +21,10 @@ finished PDF, not a conversation.
 - If `my-songbook/config.json` exists, its `lang`, `notation` and
   `output_dir` are the user's standing choices. If it does not exist, create it
   from this first request (`{"lang": "<their language>"}`) without asking.
-- If the `chordbinder` command is missing, run `pip install -e .` in the repo
-  root once.
+- Always run the tool as `python -m chordbinder …` (on Windows, if `python`
+  is not found, use `py -m chordbinder …`). This works even when pip's
+  scripts folder is not on PATH. If the module is missing, run
+  `python -m pip install -e .` in the repo root once, then continue.
 - If no locale file exists for the language (`src/chordbinder/locales/`), copy
   `en.json` to `<code>.json`, translate the values, and continue. Mention at
   the end that it could be contributed upstream.
@@ -83,7 +85,7 @@ Most songs are copyrighted. **Do not reproduce their lyrics.**
   don't add jazz extensions the recording doesn't need.
 - If the song uses very hard chords, add an intermediate adaptation and say in
   `notes` exactly what changed versus the original.
-- Run `chordbinder capo <song.json>`. If a capo makes it clearly easier, write
+- Run `python -m chordbinder capo <song.json>`. If a capo makes it clearly easier, write
   that as a suggestion in `notes` but keep the original key in `key`. If the
   recording itself uses a capo, use `capo` + `shapes_key` and write chords as
   shapes.
@@ -92,7 +94,7 @@ Most songs are copyrighted. **Do not reproduce their lyrics.**
 ## 5. Writing the song file
 
 ```
-chordbinder new "<Artist>" "<Title>" --lang <code>     # creates my-songbook/songs/<Artist> - <Title>.json
+python -m chordbinder new "<Artist>" "<Title>" --lang <code>     # creates my-songbook/songs/<Artist> - <Title>.json
 ```
 
 Fill it following `src/chordbinder/schema/song.schema.json` (see
@@ -117,9 +119,9 @@ Fill it following `src/chordbinder/schema/song.schema.json` (see
 ## 6. Render and check before you finish
 
 ```
-chordbinder check "<song.json>"                         # schema + fits on one page
-chordbinder build "<song.json>" --png my-songbook/preview
-chordbinder index my-songbook/songs                   # updates my-songbook/index.md
+python -m chordbinder check "<song.json>"                         # schema + fits on one page
+python -m chordbinder build "<song.json>" --png my-songbook/preview
+python -m chordbinder index my-songbook/songs                   # updates my-songbook/index.md
 ```
 
 - `check`/`build` print a JSON report. Fix every warning (missing chord
@@ -133,14 +135,14 @@ chordbinder index my-songbook/songs                   # updates my-songbook/inde
 
 ## 7. Other requests
 
-- **Transpose:** `chordbinder transpose <song.json> --to-key Am -o <new.json>`
+- **Transpose:** `python -m chordbinder transpose <song.json> --to-key Am -o <new.json>`
   rewrites chords and diagrams, and prints barre chords and a capo
   suggestion. Check the positions stay comfortable; tabs are not transposed
   (they are flagged).
-- **Full songbook:** `chordbinder songbook my-songbook/songs -o
+- **Full songbook:** `python -m chordbinder songbook my-songbook/songs -o
   my-songbook/pdf/Songbook.pdf` (index first, sorted by artist).
 - **Old template files** (Spanish keys `titulo`, `columnas`…):
-  `chordbinder migrate old.json -o new.json`.
+  `python -m chordbinder migrate old.json -o new.json`.
 
 ## 8. Final message (short, in the user's language)
 

@@ -354,22 +354,42 @@ def layout(song: Song, avail_h: float) -> tuple[list[list[dict]], float]:
         raise FitError("page 1 does not fit even at the minimum font size")
     secs = s["sections"]
     for fs in steps:
-        if fs < ONE_COL_MIN_FS:
-            break
-        if col_fits(song, secs, fs, avail_h, full):
+        # 1) one column while the text stays big
+        if fs >= ONE_COL_MIN_FS and col_fits(song, secs, fs, avail_h, full):
             return [secs], fs
+        # 2) two columns, preferring a cut between sections, else inside one
+        for left, right in two_column_splits(song, secs, fs):
+            if col_fits(song, left, fs, avail_h, half) and col_fits(song, right, fs, avail_h, half):
+                return [left, right], fs
+    # 3) last resort: one column with smaller text (very wide lines)
     for fs in steps:
-        best = None
-        for k in range(1, len(secs)):
-            left, right = secs[:k], secs[k:]
-            hmax = max(sum(sec_height(x, fs) for x in left), sum(sec_height(x, fs) for x in right))
-            if best is None or hmax < best[0]:
-                best = (hmax, left, right)
-        if best and col_fits(song, best[1], fs, avail_h, half) and col_fits(song, best[2], fs, avail_h, half):
-            return [best[1], best[2]], fs
+        if fs < ONE_COL_MIN_FS and col_fits(song, secs, fs, avail_h, full):
+            return [secs], fs
     raise FitError(
         "page 1 does not fit even in two columns at the minimum font size: "
         "shorten repeated sections (e.g. 'Chorus (x2)' or '(same as verse 1)')")
+
+
+def two_column_splits(song: Song, secs: list[dict], fs: float):
+    """Ways to split the sections in two columns, most balanced first.
+    Cuts between sections come first; a cut inside a section repeats its
+    label with '(cont.)' at the top of the second column."""
+    between, inside = [], []
+    for k in range(len(secs)):
+        if k > 0:
+            left, right = secs[:k], secs[k:]
+            between.append((left, right))
+        lines = secs[k]["lines"]
+        for j in range(1, len(lines)):
+            first = {**secs[k], "lines": lines[:j]}
+            rest = {**secs[k], "lines": lines[j:], "section": section_label(secs[k], song.L) + " " + song.L["continued"]}
+            rest.pop("type", None)
+            inside.append((secs[:k] + [first], [rest] + secs[k + 1:]))
+
+    def balance(split):
+        return max(sum(sec_height(x, fs) for x in split[0]), sum(sec_height(x, fs) for x in split[1]))
+    yield from sorted(between, key=balance)
+    yield from sorted(inside, key=balance)
 
 
 def draw_column(c, song: Song, col, x, y, fs):

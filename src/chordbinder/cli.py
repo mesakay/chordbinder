@@ -74,7 +74,7 @@ def cmd_check(args):
     c = canvas.Canvas(io.BytesIO(), pagesize=A4)
     try:
         R.F.register()
-        rep = R.draw_song(c, s, args.lang, args.notation)
+        rep = R.draw_song(c, s, args.lang or config().get("lang"), args.notation or config().get("notation"))
     except R.FitError as e:
         print(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False))
         return 2
