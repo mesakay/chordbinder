@@ -20,7 +20,7 @@ finished PDF, not a conversation.
   and the language default applies (fr/it → latin, de → german, others → C D E).
 - If `my-songbook/config.json` exists, its `lang`, `notation` and
   `output_dir` are the user's standing choices. If it does not exist, create it
-  from this first request (`{"lang": "<their language>"}`) without asking.
+  from the first song request (`{"lang": "<their language>"}`) without asking.
 - Always run the tool as `python -m chordbinder …` (on Windows, if `python`
   is not found, use `py -m chordbinder …`). This works even when pip's
   scripts folder is not on PATH. If the module is missing, run
@@ -32,12 +32,15 @@ finished PDF, not a conversation.
 ## 1. The conversation (three short questions, then work alone)
 
 1. **Song.** If the user has not named a song yet, ask only "What song do
-   you want to play today?" in their language ("¿Qué tema querés tocar hoy?").
+   you want to play today?" in their language and way of speaking ("¿Qué tema querés tocar hoy?" in
+   Argentina, "¿Qué canción quieres tocar hoy?" in Spain or Mexico).
 2. **Version / artist.** If they gave a title without an artist and it is
    recorded by different artists (different songs with that title, or
-   well-known covers), search first and then offer the choices: artist, year,
+   well-known covers), do one quick web search to confirm who recorded it
+   (never list artists from memory alone), then offer the choices: artist, year,
    and original / cover / acoustic. Use the AskUserQuestion tool when
-   available (one option per recording, most famous first, at most 4; the
+   available (one option per recording, most famous first; different songs with that
+   title before covers; at most 4; the
    user can type another), otherwise a short numbered list. If there is one
    clear recording, or the artist was given, skip this question.
 3. **Level.** Ask beginner / intermediate / advanced (AskUserQuestion or a
