@@ -33,7 +33,7 @@ tells you.
 
 ## Install (3 steps)
 
-1. Install [Python 3.9+](https://www.python.org/downloads/) and
+1. Install [Python 3.10+](https://www.python.org/downloads/) and
    [Claude Code](https://docs.claude.com/en/docs/claude-code/overview).
 2. Get this repository and install the tool:
    ```

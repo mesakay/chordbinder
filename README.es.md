@@ -27,7 +27,7 @@ y te lo cuenta al final.
 
 ## Instalación (3 pasos)
 
-1. Instalá [Python 3.9+](https://www.python.org/downloads/) y
+1. Instalá [Python 3.10+](https://www.python.org/downloads/) y
    [Claude Code](https://docs.claude.com/en/docs/claude-code/overview).
 2. Bajá este repositorio e instalá la herramienta:
    ```
