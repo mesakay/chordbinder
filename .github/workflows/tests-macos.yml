@@ -1,0 +1,18 @@
+name: tests-macos
+# Separate from the main tests: GitHub's hosted macOS runners are often out of
+# capacity, and a queue timeout should not mark the whole project as failing.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
