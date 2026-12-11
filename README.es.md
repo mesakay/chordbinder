@@ -37,7 +37,13 @@ y te lo cuenta al final.
    ```
    En Windows, si no encuentra `python`, usá `py` en su lugar.
    (Para correr también las pruebas: `python -m pip install -e ".[dev]"` y después `python -m pytest`.)
-3. Abrí Claude Code en esa carpeta (`claude`) y escribí el nombre de un tema.
+3. Abrí Claude Code en esa carpeta (`claude`). La primera vez iniciá sesión
+   (`/login`) y aceptá la pregunta de si confiás en la carpeta: eso le permite al
+   agente buscar en la web y usar la herramienta sin pedirte permiso cada vez.
+   Después escribí el nombre de un tema.
+
+   En Windows, si no encuentra `claude`, suele estar en
+   `%USERPROFILE%\.local\bin\claude.exe`: agregá esa carpeta al PATH.
 
 Tus temas, PDFs y preferencias quedan en `my-songbook/`, que nunca se sube
 (está en `.gitignore`). Para guardar los PDFs en otra carpeta, creá

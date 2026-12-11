@@ -43,8 +43,13 @@ tells you.
    ```
    On Windows, if `python` is not found, use `py` instead of `python`.
    (To also run the tests: `python -m pip install -e ".[dev]"` and then `python -m pytest`.)
-3. Open Claude Code in that folder (`claude`) and type the name of a song,
-   in any language.
+3. Open Claude Code in that folder (`claude`). The first time, sign in
+   (`/login`) and accept the question about trusting the folder: that is what
+   lets the agent search the web and run the tool without asking each time.
+   Then type the name of a song, in any language.
+
+   On Windows, if `claude` is not found, it is usually in
+   `%USERPROFILE%\.local\bin\claude.exe`; add that folder to your PATH.
 
 Your songs, PDFs and settings live in `my-songbook/`, which is never
 uploaded (it is in `.gitignore`). To save the PDFs somewhere else, create
