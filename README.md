@@ -119,7 +119,7 @@ Rules for contributions: no copyrighted lyrics, tabs or PDFs in the
 repository. Only public-domain songs go in `examples/`, marked
 `"license": "public-domain"`.
 
-## License
+## Author and license
 
-MIT (see `LICENSE`). The DejaVu fonts keep their own free license.
+Created by **Maximiliano del Cerro**. MIT license (see `LICENSE`). The DejaVu fonts keep their own free license.
 The PDFs you make are for your personal study.

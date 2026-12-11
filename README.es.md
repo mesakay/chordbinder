@@ -83,7 +83,7 @@ El formato de cada tema está en `src/chordbinder/schema/song.schema.json`.
 Los textos del PDF están en `src/chordbinder/locales/<código>.json`. Para sumar
 un idioma, copiá `en.json`, traducí los valores y mandá un pull request.
 
-## Licencia
+## Autor y licencia
 
-MIT (ver `LICENSE`). Las tipografías DejaVu tienen su propia licencia libre.
+Creado por **Maximiliano del Cerro**. Licencia MIT (ver `LICENSE`). Las tipografías DejaVu tienen su propia licencia libre.
 Los PDFs que generes son para tu estudio personal.

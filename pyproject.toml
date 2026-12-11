@@ -8,6 +8,7 @@ version = "1.0.0"
 description = "Your own guitar songbook in any language: an AI agent finds and cross-checks chords and tabs, and prints clean two-page PDFs."
 readme = "README.md"
 license = "MIT"
+authors = [{ name = "Maximiliano del Cerro" }]
 requires-python = ">=3.9"
 dependencies = ["reportlab>=3.6", "jsonschema>=4.0", "pypdfium2>=4.0", "pillow"]
 
