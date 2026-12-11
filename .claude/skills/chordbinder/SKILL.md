@@ -62,7 +62,7 @@ the end.
    recording may be missing: confirm with your web search).
    It returns, cross-checked between providers, the recordings
    (MusicBrainz), key / tempo / time signature (GetSongBPM, plus your saved
-   sources), duration and album, a licensed lyrics link (Musixmatch), the
+   sources), duration and album, licensed lyric availability/text (Musixmatch when the print licence is confirmed), the
    sources' URLs and an `attempts` list (which provider failed or has no
    key: carry on with the rest). `status` per field: `verified` (2+
    providers agree), `discrepancy` (footnote it), `unverified`.
@@ -128,13 +128,22 @@ websites, search-result pages, or user-contributed lyric databases.
   the final message.
 - Cues are structural, never lyric text: repeats and bar counts
   (`"(x2)"`, `"2 bars each"`, `"instrumental"`, `"tab, page 2"`).
-- Print full lyrics only when the user supplies the text (saved in
+- `prepare` can import full lyrics from Musixmatch using `track.lyrics.get`
+  only when `my-songbook/config.json` contains
+  `"musixmatch_print_license_confirmed": true` (or the environment variable
+  `CHORDBINDER_MUSIXMATCH_PRINT_LICENSE=1`). This flag is an operator
+  attestation: set it only when the account's current Musixmatch contract
+  explicitly permits full-text reproduction, local storage and printing in
+  ChordBinder. An API key alone is not enough. The integration rejects
+  restricted or visibly truncated responses and does not cache lyric bodies.
+  Keep the provider's copyright/attribution in `sources`.
+- Also print full lyrics when the user supplies the text (saved in
   `my-songbook/lyrics/<Artist> - <Title>.txt`, picked up by `prepare`, or
   `--lyrics-file`), the song is public domain (`"license": "public-domain"`,
-  cite why), or a provider's documented terms explicitly allow full-text
-  reproduction. Do not scrape lyrics from ordinary Google results. Then write
-  every line as a `chordpro` line (`"A[G]mazing grace"`), each chord right
-  before the syllable where it changes. Keep the text exactly as given.
+  cite why), or another provider's documented terms explicitly allow full-text
+  reproduction. Never scrape unlicensed lyric sites or search results. Then
+  write every line as a `chordpro` line (`"A[G]mazing grace"`), each chord
+  right before the syllable where it changes. Keep the text exactly as given.
 - Never commit anything under `my-songbook/` to the public repository.
 
 ## 4. Playing level (beginner / intermediate / advanced)

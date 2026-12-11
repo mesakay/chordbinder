@@ -65,8 +65,14 @@ class Engine:
 
     def lyrics_link(self, q: Query) -> dict | None:
         for p, link in self._ask("lyrics_link", "lyrics_link", q):
-            if link.licensed:          # only licensed pages go on the sheet
+            if link.licensed:
                 return asdict(link)
+        return None
+
+    def lyrics_text(self, q: Query) -> dict | None:
+        for _, lyric in self._ask("lyrics_text", "lyrics_text", q):
+            if isinstance(lyric, dict) and lyric.get("text"):
+                return lyric
         return None
 
     def lookup(self, q: Query, *, with_versions: bool = True) -> dict:
@@ -94,12 +100,20 @@ class Engine:
             key = fields["key"].value if "key" in fields and fields["key"].status != UNVERIFIED else None
             report["chords"] = compare_charts(charts, key)
             report["lyrics_link"] = self.lyrics_link(q)
+            report["lyrics_text"] = self.lyrics_text(q)
             sources = []
             for v in fields.values():
                 sources += v.urls
             sources += [s["url"] for s in report["chords"]["sources"] if s["url"]]
             if report["lyrics_link"]:
                 sources.append(report["lyrics_link"]["url"])
+            if report["lyrics_text"]:
+                if report["lyrics_text"].get("url"):
+                    sources.append(report["lyrics_text"]["url"])
+                if report["lyrics_text"].get("attribution"):
+                    sources.append(report["lyrics_text"]["attribution"])
+                if report["lyrics_text"].get("copyright"):
+                    sources.append(report["lyrics_text"]["copyright"])
             report["sources"] = list(dict.fromkeys(sources))
             report["attribution"] = [p.terms.attribution for p in self.providers
                                      if p.terms.attribution and any(a["provider"] == p.name and a["result"] == "ok"

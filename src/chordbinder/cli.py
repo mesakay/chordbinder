@@ -36,7 +36,13 @@ def normalize_notation(value: str | None) -> str | None:
 
 def config() -> dict:
     """Optional user settings in my-songbook/config.json:
-    {"lang": "es", "notation": "american", "level": "intermediate", "output_dir": "C:/Users/me/songbook"}"""
+    {"lang": "es", "notation": "american", "level": "intermediate",
+     "musixmatch_print_license_confirmed": false, "output_dir": "C:/Users/me/songbook"}
+
+    Set musixmatch_print_license_confirmed=true only if the account's current
+    Musixmatch contract explicitly permits full lyric reproduction, local
+    storage and printing in this application. The API key alone is not a licence.
+    """
     p = WORKSPACE / "config.json"
     data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     if data.get("notation"):
@@ -128,7 +134,7 @@ def cmd_providers(args):
 
 
 def cmd_lookup(args):
-    """Versions, cross-checked key/tempo/duration, chords and the licensed lyrics link."""
+    """Versions, cross-checked music metadata, chords and licensed lyric availability."""
     eng = _engine(args)
     report = eng.lookup(_query(args))
     http = next((p.http for p in eng.providers if p.http is not None), None)
@@ -137,7 +143,7 @@ def cmd_lookup(args):
                              "cache_dir": str(http.cache_dir) if http.use_cache else None}
     print(json.dumps(report, ensure_ascii=False, indent=2))
     # 0 = every provider answered; 1 = some failed (partial answer); 2 = nothing found
-    found = report.get("versions") or any(report.get(k) for k in ("metadata", "lyrics_link"))
+    found = report.get("versions") or any(report.get(k) for k in ("metadata", "lyrics_link", "lyrics_text"))
     if not found:
         return 2
     return 1 if report["errors"] else 0
@@ -161,11 +167,12 @@ _STATUS_ES = {"verified": "verificado", "discrepancy": "fuentes con diferencias"
 
 
 def cmd_fetch_lyrics(args):
-    """Create the private song file from the provider engine.
+    """Create a private song file with licensed, public-domain or user lyrics.
 
-    Printable lyric text is imported only from the user's file, public domain,
-    or a provider whose documented terms explicitly permit full-text reuse.
-    The PDF never substitutes a QR code for missing lyrics.
+    Musixmatch full-text import requires an explicit print/storage licence
+    confirmation in config.json or CHORDBINDER_MUSIXMATCH_PRINT_LICENSE=1.
+    The provider response is not cached; only an operator-confirmed licensed
+    response is copied into the user's private song file for PDF generation.
     """
     from .providers import Query
     eng = _engine(args)
@@ -209,19 +216,31 @@ def cmd_fetch_lyrics(args):
     else:
         from .lyrics import user_lyrics_file
         own = user_lyrics_file(WORKSPACE, args.artist, args.title)
+    lyric_text = None
     if own:
-        song["sections"] = LY.lyrics_to_sections(own.read_text(encoding="utf-8"))
-    link = report.get("lyrics_link")
-    if own:
+        lyric_text = own.read_text(encoding="utf-8")
         lyrics_destination = "user_file"
-    elif link:
-        # Kept as provenance metadata for integrations; never rendered as a QR.
-        song["lyrics_url"] = link["url"]
-        lyrics_destination = "licensed_provider_link_only"
+    elif report.get("lyrics_text"):
+        licensed = report["lyrics_text"]
+        lyric_text = licensed["text"]
+        lyrics_destination = "musixmatch_licensed_api"
+        if licensed.get("url"):
+            song["sources"].append(licensed["url"])
+        if licensed.get("attribution"):
+            song["sources"].append(licensed["attribution"])
+        if licensed.get("copyright"):
+            song["sources"].append(licensed["copyright"])
+        song["notes"].append("Letra obtenida mediante API licenciada de Musixmatch; revisar atribución y condiciones del contrato.")
     else:
         lyrics_destination = "no_printable_lyrics_source"
-    song["sources"] = report.get("sources", []) + report.get("attribution", [])
-    song["notes"] = notes
+    if lyric_text:
+        song["sections"] = LY.lyrics_to_sections(lyric_text)
+    link = report.get("lyrics_link")
+    if link:
+        # Provenance only; never replace printed lyrics with a QR or web link.
+        song["lyrics_url"] = link["url"]
+    song["sources"] = list(dict.fromkeys(song.get("sources", []) + report.get("sources", []) + report.get("attribution", [])))
+    song["notes"].extend(notes)
     notation = normalize_notation(args.notation) if args.notation else config().get("notation")
     if notation:
         song["notation"] = notation
@@ -237,11 +256,12 @@ def cmd_fetch_lyrics(args):
         return 2
     lib.save(song, out)
     warnings = []
-    if not own:
+    if not lyric_text:
         warnings.append(
-            "No se obtuvo texto de letra autorizado para imprimir. El PDF no agrega QR ni enlaces "
-            "en sustitución de la letra; la página 1 conserva los acordes hasta que exista texto "
-            "de dominio público, aportado por el usuario o habilitado por un proveedor."
+            "No se obtuvo texto completo habilitado para impresión. Para importar letras de Musixmatch, "
+            "configurá musixmatch_print_license_confirmed=true únicamente si tu contrato permite "
+            "reproducir, imprimir y conservar el texto; o usá una letra propia/de dominio público. "
+            "No se agrega QR como sustituto."
         )
     if not song.get("key") or not song.get("tempo"):
         warnings.append("Sin tonalidad/tempo de los proveedores"
@@ -254,7 +274,7 @@ def cmd_fetch_lyrics(args):
         "ok": True, "file": str(out), "key": song.get("key"), "tempo": song.get("tempo"),
         "album": song.get("album"), "lyrics_url": song.get("lyrics_url"),
         "lyrics_destination": lyrics_destination,
-        "lyrics_lines": sum(len(x["lines"]) for x in song["sections"]) if own else 0,
+        "lyrics_lines": sum(len(x["lines"]) for x in song["sections"]) if lyric_text else 0,
         "chords": report.get("chords", {}).get("status"), "notes": notes, "instrumental": instrumental,
         "warnings": warnings, "errors": report.get("errors", []),
         "attempts": report.get("attempts", []),
@@ -396,7 +416,7 @@ def main(argv=None) -> int:
     engine_opts(p)
     p.set_defaults(fn=cmd_providers)
 
-    p = sub.add_parser("lookup", help="Versiones, tonalidad/tempo contrastados, acordes y enlace a la letra (JSON).")
+    p = sub.add_parser("lookup", help="Versiones, tonalidad/tempo contrastados, acordes y disponibilidad de letra (JSON).")
     p.add_argument("title")
     p.add_argument("artist", nargs="?", default="")
     p.add_argument("--album")

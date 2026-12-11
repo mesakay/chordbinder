@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-KINDS = ("versions", "metadata", "lyrics_link", "chords")
+KINDS = ("versions", "metadata", "lyrics_link", "lyrics_text", "chords")
 
 
 class ProviderError(RuntimeError):
@@ -109,6 +109,10 @@ class Provider:
         return []
 
     def lyrics_link(self, q: Query) -> LyricsLink | None:
+        return None
+
+    def lyrics_text(self, q: Query) -> dict | None:
+        """Full lyric text only when the provider's terms permit its use."""
         return None
 
     def chords(self, q: Query) -> list[ChordChart]:

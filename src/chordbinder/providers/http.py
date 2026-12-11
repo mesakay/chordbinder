@@ -90,22 +90,24 @@ class HttpClient:
     # -- public -----------------------------------------------------------
     def get_json(self, url: str, *, ttl: float = 30 * DAY, interval: float = 1.0,
                  headers: dict | None = None, provider: str = "", cache_key: str | None = None,
-                 strip=None):
+                 strip=None, cache: bool = True):
         """GET a JSON document. 404 returns None. Other failures raise ProviderError.
 
-        `cache_key` lets callers keep secrets (API keys) out of the cache files.
-        `strip(data)` runs before anything is cached or returned: use it to drop
-        fields we must not keep (e.g. lyric text).
+        `cache_key` lets callers keep secrets (API keys) out of cache files.
+        `strip(data)` runs before anything is cached or returned. Set
+        ``cache=False`` for licensed content whose contract forbids retention.
         """
         key = cache_key or url
-        cached = self._cache_get(key, ttl)
-        if cached is not None:
-            return None if cached is _MISSING else cached
+        if cache:
+            cached = self._cache_get(key, ttl)
+            if cached is not None:
+                return None if cached is _MISSING else cached
         if self.offline:
-            stale = self._cache_get(key, ttl, stale_ok=True)
-            if stale is not None:
-                return None if stale is _MISSING else stale
-            raise ProviderError(f"{provider or url}: sin conexión y sin datos en la caché")
+            if cache:
+                stale = self._cache_get(key, ttl, stale_ok=True)
+                if stale is not None:
+                    return None if stale is _MISSING else stale
+            raise ProviderError(f"{provider or url}: sin conexión; este contenido requiere consulta en línea")
         host = urlsplit(url).netloc
         hdrs = {"User-Agent": USER_AGENT, "Accept": "application/json"}
         hdrs.update(headers or {})
@@ -117,11 +119,13 @@ class HttpClient:
                     data = json.loads(resp.read().decode("utf-8"))
                 if strip is not None:
                     data = strip(data)
-                self._cache_put(key, data)
+                if cache:
+                    self._cache_put(key, data)
                 return data
             except HTTPError as exc:
                 if exc.code == 404:
-                    self._cache_put(key, None)
+                    if cache:
+                        self._cache_put(key, None)
                     return None
                 if exc.code in (429, 500, 502, 503, 504) and attempt < self.retries:
                     self._sleep(self._retry_after(exc, attempt))
@@ -131,9 +135,10 @@ class HttpClient:
                 if attempt < self.retries:
                     self._sleep(1.0 * (attempt + 1))
                     continue
-                stale = self._cache_get(key, ttl, stale_ok=True)
-                if stale is not None:
-                    return None if stale is _MISSING else stale
+                if cache:
+                    stale = self._cache_get(key, ttl, stale_ok=True)
+                    if stale is not None:
+                        return None if stale is _MISSING else stale
                 raise ProviderError(f"{provider or host}: sin conexión ({exc})") from exc
             except (UnicodeDecodeError, ValueError) as exc:
                 raise ProviderError(f"{provider or host}: respuesta que no es JSON") from exc
