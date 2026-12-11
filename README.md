@@ -62,7 +62,7 @@ uploaded (it is in `.gitignore`). To save the PDFs somewhere else, create
 ## About lyrics
 
 Song lyrics are copyrighted, so neither the agent nor this repository copies
-them. Each line shows its chords and the first words as a cue, plus a link to a
+them. Each line shows its chords with structural cues (repeats, bars, "tab, page 2"), plus a link to a
 licensed lyrics page. If you have the lyrics yourself, put them in
 `my-songbook/lyrics/Artist - Title.txt` and the agent will place the chords
 over the right syllables in your private copy. Public-domain songs (see
@@ -84,7 +84,7 @@ chordbinder preview file.pdf
 
 Song files follow a JSON schema: `src/chordbinder/schema/song.schema.json`.
 Chords are stored in American notation and converted when printing. Lines can
-be written as `{"chords": "G  C", "cue": "First words…"}` or, for lyrics you
+be written as `{"chords": "G  C", "cue": "(x2)"}` or, for lyrics you
 own or public-domain songs, in ChordPro style: `{"chordpro": "A[G]mazing grace"}`.
 Common open and barre chords are drawn automatically; add `chord_shapes` only
 for unusual voicings.

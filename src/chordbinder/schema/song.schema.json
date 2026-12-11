@@ -151,7 +151,7 @@
                 },
                 "cue": {
                   "type": "string",
-                  "description": "Short cue shown to the right of the chords (e.g. the first words of the line, '(x2)', '(riff, page 2)')."
+                  "description": "Short cue shown to the right of the chords (structural only, never lyric text: e.g. '(x2)', '(riff, page 2)')."
                 },
                 "lyric": {
                   "type": "string",
@@ -263,7 +263,7 @@
                   },
                   "cue": {
                     "type": "string",
-                    "description": "Short cue shown to the right of the chords (e.g. the first words of the line, '(x2)', '(riff, page 2)')."
+                    "description": "Short cue shown to the right of the chords (structural only, never lyric text: e.g. '(x2)', '(riff, page 2)')."
                   },
                   "lyric": {
                     "type": "string",

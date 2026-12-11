@@ -127,3 +127,26 @@ def test_continued_label_is_translated(tmp_path):
     out, _ = build(song, tmp_path, lang="es")
     with pdfplumber.open(out) as pdf:
         assert "(sigue)" in pdf.pages[0].extract_text()
+
+
+def test_own_shape_without_fingers_borrows_them():
+    song = long_song(1, 1)
+    song["chord_shapes"] = [{"name": "Am", "frets": [-1, 0, 2, 2, 1, 0]}]
+    shapes, _ = R.resolve_shapes(song)
+    am = next(s for s in shapes if s["name"] == "Am")
+    assert am["fingers"] == [0, 0, 2, 3, 1, 0]
+
+
+def test_short_line_cue_is_not_pushed_far_right():
+    song = R.Song({"title": "t", "artist": "a", "sections": []})
+    sec = {"section": "x", "lines": [{"chords": "G  D  Em  C  G  D  Em  C  G", "cue": "a"}, {"chords": "G", "cue": "(x2)"}]}
+    assert R.cue_col(song, sec, sec["lines"][1]) == 4
+    assert R.cue_col(song, sec, sec["lines"][0]) == len(sec["lines"][0]["chords"]) + 3
+
+
+def test_unverified_section_without_chords(tmp_path):
+    song = long_song(1, 1)
+    song["sections"].append({"type": "solo", "lines": [{"chords": "", "cue": "UNVERIFIED"}]})
+    out, rep = build(song, tmp_path)
+    with pdfplumber.open(out) as pdf:
+        assert "UNVERIFIED" in pdf.pages[0].extract_text()

@@ -163,7 +163,7 @@ def resolve_shapes(s: dict) -> tuple[list[dict], list[str]]:
     for n in all_chords(s):
         mine = [i for i, g in enumerate(given) if base(g["name"]) == n and "frets" in g]
         if mine:
-            out += [given[i] for i in mine]
+            out += [with_fingers(given[i]) for i in mine]
             done.update(mine)
             continue
         sh = C.shape_for(n)
@@ -172,8 +172,19 @@ def resolve_shapes(s: dict) -> tuple[list[dict], list[str]]:
         else:
             out.append({"name": n})
             missing.append(n)
-    out += [g for i, g in enumerate(given) if i not in done and "frets" in g]
+    out += [with_fingers(g) for i, g in enumerate(given) if i not in done and "frets" in g]
     return out, missing
+
+
+def with_fingers(shape: dict) -> dict:
+    """A song's own shape without fingering borrows it from the library when
+    the library knows the exact same frets."""
+    if shape.get("fingers") or "frets" not in shape:
+        return shape
+    lib = C.shape_for(shape["name"].split()[0]) if shape["name"].split() else None
+    if lib and lib["frets"] == shape["frets"]:
+        return {**shape, "fingers": lib["fingers"], **({"barre": lib["barre"]} if lib.get("barre") and not shape.get("barre") else {})}
+    return shape
 
 
 # ------------------------------------------------------------------ page 1
@@ -310,15 +321,22 @@ def line_width(song: Song, sec: dict, ln: dict, fs: float) -> float:
         cend = max([x + F.width(t, "Mono-B", fs) for x, t in pos] or [0])
         return max(cend, F.width(ln["lyric"], "Mono", fs))
     cw = F.width("M", "Mono-B", fs)
-    width = cue_col(song, sec) * cw
+    width = cue_col(song, sec, ln) * cw
     if ln.get("cue"):
         return width + F.width(ln["cue"], "Mono-I", fs * 0.92)
     return F.width(song.nline(ln.get("chords", "")), "Mono-B", fs)
 
 
-def cue_col(song: Song, sec: dict) -> int:
+def cue_col(song: Song, sec: dict, ln: dict | None = None) -> int:
+    """Column of the cue: shared by the section so cues line up, unless one
+    long chord line would push a short line's cue far away."""
     lens = [len(song.nline(l.get("chords", ""))) for l in sec["lines"] if l.get("lyric") is None]
-    return max(lens or [0]) + 3
+    col = max(lens or [0]) + 3
+    if ln is not None:
+        own = len(song.nline(ln.get("chords", ""))) + 3
+        if col - own > 8:
+            return own
+    return col
 
 
 def sec_height(sec: dict, fs: float) -> float:
@@ -397,7 +415,6 @@ def draw_column(c, song: Song, col, x, y, fs):
         y -= fs * 1.3
         F.draw(c, x, y, "[" + section_label(sec, song.L) + "]", "Sans-B", fs)
         y -= fs * 0.6
-        ccol = cue_col(song, sec)
         cw = F.width("M", "Mono-B", fs)
         for ln in sec["lines"]:
             if ln.get("lyric") is not None:
@@ -410,7 +427,7 @@ def draw_column(c, song: Song, col, x, y, fs):
             y -= fs * 1.45
             F.draw(c, x, y, song.nline(ln.get("chords", "")), "Mono-B", fs)
             if ln.get("cue"):
-                F.draw(c, x + ccol * cw, y, ln["cue"], "Mono-I", fs * 0.92)
+                F.draw(c, x + cue_col(song, sec, ln) * cw, y, ln["cue"], "Mono-I", fs * 0.92)
         y -= fs * 0.6
     return y
 

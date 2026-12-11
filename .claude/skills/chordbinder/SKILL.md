@@ -60,17 +60,37 @@ at the end:
    `"status": "UNVERIFIED – no reliable transcription found"` and no lines.
 6. Record every source with its URL in `sources`.
 
-If you cannot find reliable sources at all, do **not** make a PDF with doubtful
-data. Tell the user what you found, what is missing, and offer alternatives
-(another version, chords only without tabs…).
+**When a site can't be read.** Many chord sites block automatic reading
+(403) or load the chords with JavaScript, so a plain fetch returns only the
+title. Then, in this order:
+- try the site's print or mobile version (e.g. Cifra Club
+  `/<artist>/<song>/imprimir.html`), or another listed site;
+- if your session has a browser tool, open the page there and read the text;
+- use structured databases for harmony, key and tempo (Hooktheory, SongBPM);
+- still fewer than two independent sources for a part? Mark that part
+  unverified. Do not fill it from memory.
+
+**Parts without verified chords** (e.g. a solo): write the section with
+`{"chords": "", "cue": "<unverified, in the PDF language>"}` instead of
+guessing chords.
+
+If you cannot find reliable sources for the song as a whole, do **not** make
+a PDF with doubtful data. Tell the user what you found, what is missing, and
+offer alternatives (another version, chords only without tabs…).
 
 ## 3. Lyrics and copyright (important)
 
-Most songs are copyrighted. **Do not reproduce their lyrics.**
+Most songs are copyrighted. **Do not reproduce their lyrics, not even a few
+words per line** (a few words on every line add up to a large part of the
+song).
 
-- Default: each line shows its chords plus a short `cue` with the first two or
-  three words of the line (`"cue": "On a cobwebbed…"`), and `lyrics_url`
-  points to a licensed lyrics page so the user can follow along.
+- Cues are structural, never lyric text: repeats and bar counts
+  (`"(x2)"`, `"2 bars each"`, `"instrumental"`, `"tab, page 2"`).
+  The section label already tells the player where they are.
+- `lyrics_url`: only a page you actually opened that shows the lyrics from a
+  licensed provider (the artist's official site, or a lyrics service with a
+  licence, e.g. Musixmatch). If you can't verify one, leave it out; never
+  guess a URL.
 - Full lyrics only if the user put the text in their own private copy,
   `my-songbook/lyrics/<Artist> - <Title>.txt`. Then align the chords over
   that text using `chordpro` lines (`"A[G]mazing grace"`). Never fetch lyrics
@@ -109,7 +129,8 @@ Fill it following `src/chordbinder/schema/song.schema.json` (see
   label like "Chorus (same as above)" so page 1 fits.
 - `chord_shapes`: only for chords the built-in library may not know or where
   the recording uses a specific voicing. Common open and barre chords are
-  drawn automatically.
+  drawn automatically. Include `fingers` (0 none, 1-4, 5 thumb) whenever the
+  source shows them.
 - Tabs: standard ASCII tab lines; mark hammer-ons (h), pull-offs (p), bends
   (b), releases (r), slides (/ \), muted notes (x), vibrato (~). The `status`
   says which sources confirm it.
