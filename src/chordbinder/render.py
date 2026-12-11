@@ -300,7 +300,14 @@ def header(c, song: Song, page_no: str | None = None):
             col = 0
     if col:
         y -= 12
-    if s.get("lyrics_url"):
+    # Printed lyrics are the primary sing-along view. Keep the QR only as a
+    # fallback for chord-only sheets; showing it above inline lyrics wastes
+    # valuable room on the first A4 page.
+    has_inline_lyrics = any(
+        ln.get("lyric") is not None or "chordpro" in ln
+        for sec in iter_sections(song.s) for ln in sec["lines"]
+    )
+    if s.get("lyrics_url") and not has_inline_lyrics:
         y = lyrics_qr(c, s["lyrics_url"], L, y)
     y -= 3
     r = s.get("strum")
@@ -645,6 +652,10 @@ def draw_song(c, s: dict, lang=None, notation=None, first_page_no=None) -> Repor
     c.showPage()
     if rep.missing_shapes:
         rep.warnings.append("chords without a diagram (add them to chord_shapes): " + ", ".join(rep.missing_shapes))
+    has_chords = bool(all_chords(s)) or any(
+        "[" in (ln.get("chordpro") or "") for sec in iter_sections(s) for ln in sec["lines"])
+    if not has_chords:
+        rep.warnings.append("page 1 has no chords: the sheet is empty (add verified chords before printing)")
     return rep
 
 

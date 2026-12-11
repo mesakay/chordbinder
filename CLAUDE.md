@@ -22,9 +22,11 @@ Conversation, always in this order:
 3. **Pick the level.** Ask: beginner, intermediate or advanced (AskUserQuestion,
    or a numbered list), unless they already said it ("Wonderwall
    principiante").
-4. **Build the sheets** without further questions and hand back the PDF. Copyrighted lyrics
-   can't be copied: the sheet carries a QR code to a licensed lyrics page
-   instead (SKILL.md, section 3). Don't ask the user to paste lyrics.
+4. **Build the sheets** without further questions and hand back the PDF. Start
+   with `python -m chordbinder lookup` (several providers, cross-checked; see
+   SKILL.md section 2). Copyrighted lyrics can't be copied: the sheet carries
+   a QR code to a licensed lyrics page instead (SKILL.md, section 3). Don't ask
+   the user to paste lyrics.
 
 Only if the user clearly asks about the code (bugs, features, how it works)
 work as a developer: code in `src/chordbinder/`, tests in `tests/` (`pytest`).

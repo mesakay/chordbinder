@@ -4,8 +4,8 @@
 song; it looks up the chords and tabs, checks them against at least two
 reliable sources, and prints a clean two-page A4 sheet you can keep in a binder:
 
-- **Page 1** – the whole song on one sheet (no page turns): key, capo, tuning,
-  tempo, strumming, and every section with its chords.
+- **Page 1** – available song lyrics with chords aligned over the matching
+  syllables, plus key, capo, tuning, tempo, strumming and song sections.
 - **Page 2** – diagrams for every chord, tabs for the intro, riffs and solo,
   and the list of sources.
 
@@ -33,10 +33,9 @@ You can also say it all at once: `Wonderwall Oasis beginner`. Beginners get open
 it helps and only the main riff; advanced players get the original voicings
 and the full tabs, solo included.
 
-To sing along, the sheet has a QR code that opens the lyrics on a licensed page: read them on your phone while you play from the paper.
+**Page 1 has the chords, with the lyrics positioned under them when you may print them** (public domain, or your own text in `my-songbook/lyrics/`). For copyrighted songs ChordBinder doesn't copy lyrics: the sheet prints a QR code to a licensed lyrics page (Musixmatch or the artist's site), so you sing from your phone while reading the chords on paper.
 
-After those questions it asks nothing else: the rest (capo, adaptations)
-it decides and tells you at the end.
+**Page 2 contains chord diagrams and verifiable tablature** for the intro, riffs and solos. Unverified parts are labelled rather than guessed. The search works across genres and languages where sources exist, but no catalog can guarantee every recording in the world.
 
 ## Install (3 steps)
 
@@ -68,16 +67,15 @@ uploaded (it is in `.gitignore`). To save the PDFs somewhere else, create
 
 ## About lyrics
 
-Song lyrics are copyrighted, so neither the agent nor this repository copies
-them. Each line shows its chords with structural cues (repeats, bars, "tab, page 2"), plus a QR code to a
-licensed lyrics page. If you have the lyrics yourself, put them in
-`my-songbook/lyrics/Artist - Title.txt` and the agent will place the chords
-over the right syllables in your private copy. Public-domain songs (see
-`examples/`) can include full lyrics.
+**Multi-provider engine.** ChordBinder doesn't depend on a single database: `chordbinder lookup "Title" "Artist"` asks several providers (MusicBrainz for recordings, GetSongBPM for key and tempo, LRCLIB for duration, Musixmatch for the licensed lyrics link, plus the chord sources the agent saved in `my-songbook/sources/`), falls back when one fails, and cross-checks the answers: a value is *verified* only when two providers agree. Answers are cached on disk and each site's rate limit and terms of use are respected (`chordbinder providers` lists them). Design: [docs/proveedores.md](docs/proveedores.md). Optional free keys: `CHORDBINDER_GETSONGBPM_KEY`, `CHORDBINDER_MUSIXMATCH_KEY` (environment or `my-songbook/config.json` → `provider_keys`).
 
 ## The command-line tool
 
 ```
+chordbinder providers                         # which providers are ready, and their terms
+chordbinder lookup "Title" ["Artist"]         # recordings, key/tempo cross-checked, lyrics link
+chordbinder contrast a.json b.json            # compare two chord sources
+chordbinder prepare "Title" "Artist" --lang es --notation Do  # private song JSON from the engine (alias: fetch-lyrics)
 chordbinder new "Artist" "Title" --lang es     # empty song file to fill
 chordbinder check song.json                    # validate + make sure page 1 fits
 chordbinder build song.json --png previews/    # PDF (+ PNG previews)
@@ -90,9 +88,11 @@ chordbinder preview file.pdf
 ```
 
 Song files follow a JSON schema: `src/chordbinder/schema/song.schema.json`.
-Chords are stored in American notation and converted when printing. Lines can
-be written as `{"chords": "G  C", "cue": "(x2)"}` or, for lyrics you
-own or public-domain songs, in ChordPro style: `{"chordpro": "A[G]mazing grace"}`.
+Chords are stored in American notation and converted when printing. Choose
+`--notation C` / `american` for C-D-E, `--notation Do` / `latin` for Do-Re-Mi,
+or `--notation H` / `german` for German notation. Lines can be written as
+`{"chords": "G  C", "cue": "(x2)"}` or in ChordPro style:
+`{"chordpro": "A[G]mazing grace"}`.
 Common open and barre chords are drawn automatically; add `chord_shapes` only
 for unusual voicings.
 

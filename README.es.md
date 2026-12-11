@@ -5,8 +5,8 @@ el nombre de un tema; busca los acordes y la tablatura, los contrasta con al
 menos dos fuentes confiables y arma una hoja A4 de dos páginas para imprimir y
 guardar en una carpeta:
 
-- **Página 1**: el tema completo en una sola hoja (sin dar vuelta la página):
-  tonalidad, capo, afinación, tempo, rasgueo y todas las partes con sus acordes.
+- **Página 1**: letra completa disponible, con los acordes alineados sobre cada
+  sílaba; tonalidad, capo, afinación, tempo, rasgueo y secciones.
 - **Página 2**: diagramas de todos los acordes, tablatura de la intro, riffs y
   solo, y la lista de fuentes.
 
@@ -27,10 +27,11 @@ podés decirlo todo junto: `Wonderwall Oasis principiante`. En principiante van 
 versiones fáciles, capo si ayuda y solo el riff principal; en avanzado, las
 posiciones originales y la tablatura completa, con el solo.
 
-Para cantar, la hoja trae un código QR que abre la letra en una página con licencia: la mirás en el celular mientras tocás con los acordes en papel.
+**Página 1 tiene los acordes, con la letra debajo cuando se puede imprimir** (dominio público o tu propio texto en `my-songbook/lyrics/`). En temas con derechos de autor ChordBinder no copia la letra: la hoja trae un QR a una página con licencia (Musixmatch o el sitio del artista), para cantar desde el celular mientras leés los acordes en papel.
 
-Después de esas preguntas no te pregunta nada más: lo demás (capo,
-adaptaciones) lo decide y te lo cuenta al final.
+**Página 2 contiene los diagramas de acordes y las tablaturas** de la introducción, riffs y solos que se puedan verificar. Si una parte no tiene una transcripción fiable, se marca como no verificada en vez de inventarla.
+
+La búsqueda cubre distintos idiomas y géneros según lo que exista en las fuentes: ningún catálogo garantiza literalmente todas las canciones del mundo. Los archivos y letras importados quedan en `my-songbook/`, fuera del repositorio público.
 
 ## Instalación (3 pasos)
 
@@ -57,23 +58,22 @@ Tus temas, PDFs y preferencias quedan en `my-songbook/`, que nunca se sube
 `my-songbook/config.json`:
 
 ```json
-{ "lang": "es", "notation": "american", "output_dir": "C:/Users/yo/Documents/cancionero" }
+{ "lang": "es", "notation": "latin", "output_dir": "C:/Users/yo/Documents/cancionero" }
 ```
 
-Con `"notation": "latin"` los acordes salen como Do, Re, Mi.
+Con `"notation": "latin"` los acordes salen como Do, Re, Mi. También podés elegir `american` (C, D, E) o `german` (H). En los comandos se aceptan los nombres `C`, `Do` y `H` como atajos.
 
 ## Sobre las letras
 
-Las letras tienen derechos de autor, así que ni el agente ni este repositorio
-las copian. Cada renglón muestra sus acordes con guías de estructura (repeticiones, compases, "tab en pág. 2"),
-más un código QR a una página de letras con licencia. Si tenés la letra, guardala en
-`my-songbook/lyrics/Artista - Tema.txt` y el agente pone los acordes arriba
-de cada sílaba en tu copia privada. Los temas de dominio público (ver
-`examples/`) pueden llevar la letra completa.
+**Motor multi-proveedor.** ChordBinder no depende de una sola base: `chordbinder lookup "Tema" "Artista"` consulta varios proveedores (MusicBrainz para las versiones, GetSongBPM para tonalidad y tempo, LRCLIB para la duración, Musixmatch para el enlace a la letra con licencia, y las fuentes de acordes que el agente guardó en `my-songbook/sources/`), pasa al siguiente si uno falla y contrasta las respuestas: un dato queda *verificado* solo si coinciden dos proveedores. Guarda caché en disco y respeta el límite de consultas y los términos de cada sitio (`chordbinder providers` los muestra). Diseño: [docs/proveedores.md](docs/proveedores.md). Claves gratuitas opcionales: `CHORDBINDER_GETSONGBPM_KEY`, `CHORDBINDER_MUSIXMATCH_KEY` (variable de entorno o `my-songbook/config.json` → `provider_keys`).
 
 ## Comandos
 
 ```
+chordbinder providers                         # qué proveedores están listos y sus términos
+chordbinder lookup "Tema" ["Artista"]         # versiones, tonalidad/tempo contrastados, link a la letra
+chordbinder contrast a.json b.json            # comparar acordes de dos fuentes
+chordbinder prepare "Tema" "Artista" --lang es --notation Do  # JSON privado desde el motor (alias: fetch-lyrics)
 chordbinder new "Artista" "Tema" --lang es     # archivo vacío para completar
 chordbinder check tema.json                    # valida y controla que la página 1 entre
 chordbinder build tema.json --png vistas/      # PDF (+ imágenes para revisar)
@@ -88,7 +88,14 @@ El formato de cada tema está en `src/chordbinder/schema/song.schema.json`.
 ## Idiomas
 
 Los textos del PDF están en `src/chordbinder/locales/<código>.json`. Para sumar
-un idioma, copiá `en.json`, traducí los valores y mandá un pull request.
+un idioma, copiá `en.json`, traducí los valores y mandá un pull request. La letra
+se conserva en su idioma original; el renderizado depende de que exista una
+fuente con sus caracteres. Los alfabetos latinos, griego y cirílico están
+cubiertos por las fuentes incluidas; CJK depende de una fuente del sistema.
+Los sistemas de escritura RTL (árabe/hebreo) y los que requieren composición
+de glifos avanzada (por ejemplo devanagari o tailandés) todavía necesitan una
+integración de shaping y pruebas con hablantes nativos. Por eso, la cobertura
+multilingüe es amplia pero todavía no equivale a todos los idiomas.
 
 ## Autor y licencia
 

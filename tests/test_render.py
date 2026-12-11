@@ -164,7 +164,7 @@ def test_level_is_shown_and_changes_diagrams(level, label, tmp_path):
     assert ("versión fácil" in p2) == (level == "beginner")
 
 
-def test_lyrics_url_is_printed_as_a_qr_code(tmp_path):
+def test_inline_lyrics_take_priority_over_redundant_lyrics_qr(tmp_path):
     import json
     from pathlib import Path
 
@@ -181,6 +181,48 @@ def test_lyrics_url_is_printed_as_a_qr_code(tmp_path):
     with pdfplumber.open(out) as pdf:
         page = pdf.pages[0]
         text = page.extract_text()
-        assert "example.com/lyrics/amazing-grace" in text
-        # The QR code is drawn as many small filled squares.
-        assert len(page.rects) > 100
+        assert "Amazing grace" in text
+        assert "example.com/lyrics/amazing-grace" not in text
+
+
+def test_lyrics_url_is_a_qr_fallback_when_sheet_has_no_inline_lyrics(tmp_path):
+    song = {
+        "title": "Instrumental", "artist": "Guitarist",
+        "lyrics_url": "https://example.com/lyrics/instrumental",
+        "sections": [{"type": "intro", "lines": [{"chords": "Em C G D", "cue": "(x2)"}]}],
+    }
+    out, rep = build(song, tmp_path)
+    assert not rep.warnings
+    with pdfplumber.open(out) as pdf:
+        text = pdf.pages[0].extract_text()
+        assert "example.com/lyrics/instrumental" in text
+        assert len(pdf.pages) == 2
+
+
+def test_two_page_song_places_lyrics_on_page_one_and_tabs_on_page_two(tmp_path):
+    song = {
+        "title": "Canción de prueba", "artist": "Artista", "lang": "es",
+        "notation": "latin", "key": "G",
+        "lyrics_url": "https://example.com/lyrics",
+        "sections": [{"type": "verse", "n": 1, "lines": [
+            {"chordpro": "[G]Hola [C]mundo"},
+            {"chordpro": "[D]Otra [G]vez"},
+        ]}],
+        "tabs": [{"title": "Riff principal", "status": "Verificado", "lines": ["e|--3--5--|", "B|--3--5--|"]}],
+    }
+    out, rep = build(song, tmp_path)
+    assert not rep.warnings
+    with pdfplumber.open(out) as pdf:
+        assert len(pdf.pages) == 2
+        first, second = pdf.pages[0].extract_text(), pdf.pages[1].extract_text()
+    assert "Hola mundo" in first and "Do" in first
+    assert "example.com/lyrics" not in first
+    assert "Riff principal" in second and "e|--3--5--|" in second
+    assert "acordes y tablatura" in second
+
+
+def test_empty_sheet_is_reported(tmp_path):
+    song = {"title": "Vacía", "artist": "Nadie",
+            "sections": [{"type": "intro", "lines": [{"chords": "", "cue": ""}]}]}
+    out, rep = build(song, tmp_path)
+    assert any("no chords" in w for w in rep.warnings)
