@@ -168,7 +168,16 @@ def cmd_preview(args):
     return 0
 
 
+def _utf8_console() -> None:
+    """Windows consoles and pipes default to cp1252: reports with accents or
+    non-Latin titles would crash or print garbage. Always write UTF-8."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure") and (stream.encoding or "").lower().replace("-", "") != "utf8":
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv=None) -> int:
+    _utf8_console()
     ap = argparse.ArgumentParser(prog="chordbinder", description="Two-page guitar song sheets (chords + tabs) as PDF.")
     sub = ap.add_subparsers(dest="cmd", required=True)
 

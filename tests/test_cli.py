@@ -49,3 +49,18 @@ def test_new_and_capo(tmp_path, capsys):
     assert cli.main(["capo", str(EXAMPLES / "amazing-grace.json")]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["capo"] == 0
+
+
+def test_reports_survive_a_cp1252_console(tmp_path):
+    """Windows pipes use cp1252: a non-Latin title must not crash the report."""
+    import subprocess
+    import sys
+    song = {"title": "さくら – Песня – Frère", "artist": "Тест", "lang": "en",
+            "sections": [{"section": "A", "lines": [{"chords": "C G", "cue": "…"}]}]}
+    f = tmp_path / "s.json"
+    f.write_text(json.dumps(song, ensure_ascii=False), encoding="utf-8")
+    env = {**__import__("os").environ, "PYTHONIOENCODING": "cp1252"}
+    r = subprocess.run([sys.executable, "-m", "chordbinder", "check", str(f)],
+                       capture_output=True, env=env)
+    assert r.returncode in (0, 1), r.stderr.decode("utf-8", "replace")
+    assert "Песня" in r.stdout.decode("utf-8")
