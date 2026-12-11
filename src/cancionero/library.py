@@ -3,6 +3,7 @@ and migration of the old Spanish-keyed template files."""
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -35,6 +36,17 @@ def song_files(folder) -> list[Path]:
     return sorted(Path(folder).glob("*.json"))
 
 
+def display_key(s: dict, lang: str, notation: str | None = None) -> str:
+    """Key for indexes: the 'key' field, or a header row labelled like a key."""
+    if s.get("key"):
+        k = Song(s, lang, notation).n(s["key"])
+        return k + (f" (capo {s['capo']})" if s.get("capo") else "")
+    for label, value in s.get("meta", []):
+        if any(w in label.lower() for w in ("tonalidad", "key", "tom", "tonalit", "tonart")):
+            return re.sub(r"\s*\[\d+\]", "", value)
+    return ""
+
+
 def sort_key(s: dict):
     return (s["artist"].casefold(), s["title"].casefold())
 
@@ -46,10 +58,7 @@ def index_md(songs: list[dict], lang: str) -> str:
             f"| {L['col_title']} | {L['col_artist']} | {L['col_key']} | {L['col_difficulty']} | {L['col_added']} |",
             "|---|---|---|---|---|"]
     for s in sorted(songs, key=sort_key):
-        song = Song(s, lang)
-        key = song.n(s.get("key", "")) if s.get("key") else ""
-        if s.get("capo"):
-            key += f" (capo {s['capo']})"
+        key = display_key(s, lang)
         diff = L["difficulty"].get(s.get("difficulty", ""), s.get("difficulty", ""))
         rows.append(f"| {s['title']} | {s['artist']} | {key} | {diff} | {s.get('added', '')} |")
     return "\n".join(rows) + "\n"
@@ -74,7 +83,7 @@ def songbook(songs: list[dict], out_path, lang: str, notation: str | None = None
         y -= 62
         F.draw(c, M, y, L["col_artist"], "Sans-B", 9)
         F.draw(c, M + 6.2 * 28.35, y, L["col_title"], "Sans-B", 9)
-        F.draw(c, W - M - 2.2 * 28.35, y, L["col_key"], "Sans-B", 9)
+        F.draw(c, W - M - 4.6 * 28.35, y, L["col_key"], "Sans-B", 9)
         F.draw(c, W - M, y, L["col_page"], "Sans-B", 9, align="right")
         c.setLineWidth(0.5)
         c.line(M, y - 4, W - M, y - 4)
@@ -82,9 +91,11 @@ def songbook(songs: list[dict], out_path, lang: str, notation: str | None = None
         for i, s in enumerate(songs[p * per_page:(p + 1) * per_page]):
             n = p * per_page + i
             F.draw(c, M, y, s["artist"][:34], "Sans", 9.5)
-            F.draw(c, M + 6.2 * 28.35, y, s["title"][:44], "Sans", 9.5)
-            if s.get("key"):
-                F.draw(c, W - M - 2.2 * 28.35, y, Song(s, lang, notation).n(s["key"]), "Sans", 9.5)
+            F.draw(c, M + 6.2 * 28.35, y, s["title"][:36], "Sans", 9.5)
+            k = display_key(s, lang, notation)
+            while k and F.width(k, "Sans", 9.5) > 3.6 * 28.35:
+                k = k[:-2] + "…"
+            F.draw(c, W - M - 4.6 * 28.35, y, k, "Sans", 9.5)
             F.draw(c, W - M, y, str(first + 2 * n), "Sans", 9.5, align="right")
             y -= 17
         c.showPage()
