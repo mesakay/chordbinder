@@ -319,3 +319,11 @@ def test_featured_artist_credit_is_grouped_with_main_artist(tmp_path):
     eng, _, _ = engine(tmp_path, FakeWeb({"musicbrainz.org": {"recordings": [a, b]}}))
     vs = eng.versions(Query("Wonderwall", "Soda Stereo"))
     assert len(vs) == 1 and vs[0]["album"] == "Signos"
+
+
+def test_not_found_is_cached_too(tmp_path):
+    web = FakeWeb({})
+    http, _ = client(tmp_path, web)
+    assert http.get_json("https://lrclib.net/api/get/1") is None
+    assert http.get_json("https://lrclib.net/api/get/1") is None
+    assert len(web.calls) == 1

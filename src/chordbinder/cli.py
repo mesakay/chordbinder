@@ -129,7 +129,12 @@ def cmd_providers(args):
 
 def cmd_lookup(args):
     """Versions, cross-checked key/tempo/duration, chords and the licensed lyrics link."""
-    report = _engine(args).lookup(_query(args))
+    eng = _engine(args)
+    report = eng.lookup(_query(args))
+    http = next((p.http for p in eng.providers if p.http is not None), None)
+    if http is not None:
+        report["network"] = {"requests": http.requests, "cache_hits": http.cache_hits,
+                             "cache_dir": str(http.cache_dir) if http.use_cache else None}
     print(json.dumps(report, ensure_ascii=False, indent=2))
     # 0 = every provider answered; 1 = some failed (partial answer); 2 = nothing found
     found = report.get("versions") or any(report.get(k) for k in ("metadata", "lyrics_link"))

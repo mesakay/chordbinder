@@ -18,6 +18,7 @@ from .base import ProviderError
 
 USER_AGENT = f"ChordBinder/{__version__} ( https://github.com/mesakay/chordbinder )"
 DAY = 86400
+_MISSING = object()   # a cached 404 ("not found" is an answer too)
 
 
 class HttpClient:
@@ -52,7 +53,7 @@ class HttpClient:
             return None
         if stale_ok or time.time() - entry.get("t", 0) <= ttl:
             self.cache_hits += 1
-            return entry["data"]
+            return _MISSING if entry["data"] is None else entry["data"]
         return None
 
     def _cache_put(self, url: str, data) -> None:
@@ -99,11 +100,11 @@ class HttpClient:
         key = cache_key or url
         cached = self._cache_get(key, ttl)
         if cached is not None:
-            return cached
+            return None if cached is _MISSING else cached
         if self.offline:
             stale = self._cache_get(key, ttl, stale_ok=True)
             if stale is not None:
-                return stale
+                return None if stale is _MISSING else stale
             raise ProviderError(f"{provider or url}: sin conexión y sin datos en la caché")
         host = urlsplit(url).netloc
         hdrs = {"User-Agent": USER_AGENT, "Accept": "application/json"}
@@ -132,7 +133,7 @@ class HttpClient:
                     continue
                 stale = self._cache_get(key, ttl, stale_ok=True)
                 if stale is not None:
-                    return stale
+                    return None if stale is _MISSING else stale
                 raise ProviderError(f"{provider or host}: sin conexión ({exc})") from exc
             except (UnicodeDecodeError, ValueError) as exc:
                 raise ProviderError(f"{provider or host}: respuesta que no es JSON") from exc
