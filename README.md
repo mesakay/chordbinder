@@ -1,4 +1,4 @@
-# Cancionero 🎸
+# ChordBinder 🎸
 
 **Your own guitar songbook, in your language.** Tell an AI agent the name of a
 song; it looks up the chords and tabs, checks them against at least two
@@ -17,14 +17,14 @@ Italian, German… and chords as **C, Do or H** depending on how you learned.
 ## How it works
 
 The agent is a [Claude Code](https://claude.com/claude-code) skill
-(`.claude/skills/cancionero/SKILL.md`). The PDF generator is a small Python
-tool (`cancionero`) that also works on its own.
+(`.claude/skills/chordbinder/SKILL.md`). The PDF generator is a small Python
+tool (`chordbinder`) that also works on its own.
 
 ```
 you:    Wonderwall
 agent:  (searches, cross-checks 2+ sources, writes the song file, renders and
          checks the PDF)
-        Done: key F#m, capo 2 (Em shapes)… saved to mi-cancionero/pdf/Oasis - Wonderwall.pdf
+        Done: key F#m, capo 2 (Em shapes)… saved to my-songbook/pdf/Oasis - Wonderwall.pdf
 ```
 
 It only asks a question when a title belongs to different songs by different
@@ -37,16 +37,17 @@ tells you.
    [Claude Code](https://docs.claude.com/en/docs/claude-code/overview).
 2. Get this repository and install the tool:
    ```
-   git clone https://github.com/<you>/cancionero.git
-   cd cancionero
+   git clone https://github.com/<you>/chordbinder.git
+   cd chordbinder
    pip install -e .
    ```
+   (To also run the tests: `pip install -e ".[dev]"` and then `pytest`.)
 3. Open Claude Code in that folder (`claude`) and type the name of a song,
    in any language.
 
-Your songs, PDFs and settings live in `mi-cancionero/`, which is never
+Your songs, PDFs and settings live in `my-songbook/`, which is never
 uploaded (it is in `.gitignore`). To save the PDFs somewhere else, create
-`mi-cancionero/config.json`:
+`my-songbook/config.json`:
 
 ```json
 { "lang": "en", "notation": "american", "output_dir": "C:/Users/me/Documents/songbook" }
@@ -57,25 +58,25 @@ uploaded (it is in `.gitignore`). To save the PDFs somewhere else, create
 Song lyrics are copyrighted, so neither the agent nor this repository copies
 them. Each line shows its chords and the first words as a cue, plus a link to a
 licensed lyrics page. If you have the lyrics yourself, put them in
-`mi-cancionero/letras/Artist - Title.txt` and the agent will place the chords
+`my-songbook/lyrics/Artist - Title.txt` and the agent will place the chords
 over the right syllables in your private copy. Public-domain songs (see
 `examples/`) can include full lyrics.
 
 ## The command-line tool
 
 ```
-cancionero new "Artist" "Title" --lang es     # empty song file to fill
-cancionero check song.json                    # validate + make sure page 1 fits
-cancionero build song.json --png previews/    # PDF (+ PNG previews)
-cancionero build song.json --lang de          # same song, German labels and H notation
-cancionero transpose song.json --to-key Am -o song-Am.json
-cancionero capo song.json                     # most comfortable capo position
-cancionero index mi-cancionero/temas          # index.md (title, artist, key, difficulty, date)
-cancionero songbook mi-cancionero/temas -o Songbook.pdf   # everything in one PDF, with contents
-cancionero preview file.pdf
+chordbinder new "Artist" "Title" --lang es     # empty song file to fill
+chordbinder check song.json                    # validate + make sure page 1 fits
+chordbinder build song.json --png previews/    # PDF (+ PNG previews)
+chordbinder build song.json --lang de          # same song, German labels and H notation
+chordbinder transpose song.json --to-key Am -o song-Am.json
+chordbinder capo song.json                     # most comfortable capo position
+chordbinder index my-songbook/songs          # index.md (title, artist, key, difficulty, date)
+chordbinder songbook my-songbook/songs -o Songbook.pdf   # everything in one PDF, with contents
+chordbinder preview file.pdf
 ```
 
-Song files follow a JSON schema: `src/cancionero/schema/song.schema.json`.
+Song files follow a JSON schema: `src/chordbinder/schema/song.schema.json`.
 Chords are stored in American notation and converted when printing. Lines can
 be written as `{"chords": "G  C", "cue": "First words…"}` or, for lyrics you
 own or public-domain songs, in ChordPro style: `{"chordpro": "A[G]mazing grace"}`.
@@ -84,7 +85,7 @@ for unusual voicings.
 
 ## Languages
 
-PDF labels live in `src/cancionero/locales/<code>.json`. To add a language,
+PDF labels live in `src/chordbinder/locales/<code>.json`. To add a language,
 copy `en.json`, translate the values and open a pull request (the tests check
 that every key is there). Languages without a file fall back to English
 labels; the agent can create the file on the fly.
@@ -92,7 +93,7 @@ labels; the agent can create the file on the fly.
 Fonts: DejaVu is bundled (Latin, Greek, Cyrillic). For Chinese, Japanese or
 Korean the tool uses a TrueType font installed on your system (MS Gothic,
 Microsoft YaHei, Malgun Gothic, WenQuanYi…), or the one you set in the
-`CANCIONERO_FONT` environment variable. Right-to-left scripts (Arabic, Hebrew)
+`CHORDBINDER_FONT` environment variable. Right-to-left scripts (Arabic, Hebrew)
 and scripts that need glyph shaping (Devanagari, Thai) are not supported yet –
 contributions welcome.
 

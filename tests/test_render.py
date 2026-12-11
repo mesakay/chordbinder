@@ -4,7 +4,7 @@ import pdfplumber
 import pytest
 from reportlab.lib.units import cm
 
-from cancionero import render as R
+from chordbinder import render as R
 from conftest import long_song
 
 MIN_MARGIN = 1.5 * cm

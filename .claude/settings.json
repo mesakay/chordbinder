@@ -3,12 +3,12 @@
     "allow": [
       "WebSearch",
       "WebFetch",
-      "Bash(cancionero:*)",
-      "Bash(python -m cancionero:*)",
-      "Bash(python3 -m cancionero:*)",
+      "Bash(chordbinder:*)",
+      "Bash(python -m chordbinder:*)",
+      "Bash(python3 -m chordbinder:*)",
       "Bash(pip install -e .:*)",
       "Read(./**)",
-      "Edit(./mi-cancionero/**)"
+      "Edit(./my-songbook/**)"
     ],
     "deny": [
       "Bash(git push:*)"

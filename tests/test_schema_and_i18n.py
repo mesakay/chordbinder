@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from cancionero import i18n, library as lib
+from chordbinder import i18n, library as lib
 from conftest import EXAMPLES, ROOT
 
 
@@ -40,7 +40,7 @@ def test_unknown_language_falls_back_to_english():
 
 
 def test_no_pdfs_or_private_songs_in_repo():
-    tracked = [p for p in ROOT.rglob("*") if ".git" not in p.parts and "mi-cancionero" not in p.parts]
+    tracked = [p for p in ROOT.rglob("*") if ".git" not in p.parts and "my-songbook" not in p.parts]
     assert not [p for p in tracked if p.suffix.lower() == ".pdf"]
     gitignore = (ROOT / ".gitignore").read_text()
-    assert "mi-cancionero/" in gitignore
+    assert "my-songbook/" in gitignore

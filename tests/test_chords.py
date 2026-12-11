@@ -1,6 +1,6 @@
 import pytest
 
-from cancionero import chords as C
+from chordbinder import chords as C
 
 
 @pytest.mark.parametrize("tok", ["C", "F#m7", "Bb", "Eb7M", "Cadd9", "D/F#", "Bbº", "Am(add9)", "G5", "Bm7b5", "E4/F#"])

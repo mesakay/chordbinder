@@ -1,4 +1,4 @@
-"""Command line: `cancionero <command>` (or `python -m cancionero <command>`)."""
+"""Command line: `chordbinder <command>` (or `python -m chordbinder <command>`)."""
 from __future__ import annotations
 
 import argparse
@@ -15,12 +15,12 @@ from . import chords as C
 from . import library as lib
 from . import render as R
 
-WORKSPACE = Path("mi-cancionero")
+WORKSPACE = Path("my-songbook")
 
 
 def config() -> dict:
-    """Optional user settings in mi-cancionero/config.json:
-    {"lang": "es", "notation": "american", "output_dir": "C:/Users/me/cancionero"}"""
+    """Optional user settings in my-songbook/config.json:
+    {"lang": "es", "notation": "american", "output_dir": "C:/Users/me/songbook"}"""
     p = WORKSPACE / "config.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
@@ -110,7 +110,7 @@ def _songs(folder):
 def cmd_index(args):
     lang = args.lang or config().get("lang") or "en"
     text = lib.index_md(_songs(args.folder), lang)
-    out = Path(args.output or Path(args.folder).parent / "indice.md")
+    out = Path(args.output or Path(args.folder).parent / "index.md")
     out.write_text(text, encoding="utf-8")
     print(out)
     return 0
@@ -136,7 +136,7 @@ def cmd_migrate(args):
 
 def cmd_new(args):
     s = lib.scaffold(args.artist, args.title, args.lang)
-    folder = Path(args.out or WORKSPACE / "temas")
+    folder = Path(args.out or WORKSPACE / "songs")
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / (R.safe_filename(f"{args.artist} - {args.title}") + ".json")
     if out.exists():
@@ -169,7 +169,7 @@ def cmd_preview(args):
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="cancionero", description="Two-page guitar song sheets (chords + tabs) as PDF.")
+    ap = argparse.ArgumentParser(prog="chordbinder", description="Two-page guitar song sheets (chords + tabs) as PDF.")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def lang_opts(p):
@@ -183,7 +183,7 @@ def main(argv=None) -> int:
 
     p = sub.add_parser("build", help="Render song JSON files to PDF.")
     p.add_argument("songs", nargs="+")
-    p.add_argument("-o", "--out", help="Output folder. Default: config output_dir or mi-cancionero/pdf")
+    p.add_argument("-o", "--out", help="Output folder. Default: config output_dir or my-songbook/pdf")
     p.add_argument("--png", help="Also write PNG previews of each page to this folder.")
     lang_opts(p)
     tr_opts(p)
@@ -232,7 +232,7 @@ def main(argv=None) -> int:
 
     p = sub.add_parser("preview", help="PNG of every page of a PDF.")
     p.add_argument("pdf")
-    p.add_argument("-o", "--out", default="mi-cancionero/preview")
+    p.add_argument("-o", "--out", default="my-songbook/preview")
     p.set_defaults(fn=cmd_preview)
 
     args = ap.parse_args(argv)

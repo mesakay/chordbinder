@@ -1,5 +1,5 @@
 {
-  "$schema": "../src/cancionero/schema/song.schema.json",
+  "$schema": "../src/chordbinder/schema/song.schema.json",
   "schema_version": 1,
   "lang": "en",
   "license": "public-domain",

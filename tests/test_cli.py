@@ -1,6 +1,6 @@
 import json
 
-from cancionero import cli, library as lib
+from chordbinder import cli, library as lib
 from conftest import EXAMPLES
 
 LEGACY = {

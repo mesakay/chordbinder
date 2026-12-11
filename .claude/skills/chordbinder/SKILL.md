@@ -1,13 +1,13 @@
 ---
-name: cancionero
+name: chordbinder
 description: Make a printable two-page guitar sheet (chords + tabs) for a song the user names, in the user's language. Use whenever the user gives a song title (with or without artist), asks to transpose a song, or asks for their full songbook.
 ---
 
-# Cancionero – guitar songbook agent
+# ChordBinder – guitar songbook agent
 
 The user names a song. You research it, verify it in at least two independent
 sources, fill a song JSON file and render a two-page A4 PDF with the
-`cancionero` command. Work on your own from start to finish: the user wants a
+`chordbinder` command. Work on your own from start to finish: the user wants a
 finished PDF, not a conversation.
 
 ## 0. Language and setup (no questions)
@@ -18,12 +18,12 @@ finished PDF, not a conversation.
 - **Chord notation:** if the user writes chords as Do/Re/Mi use
   `"notation": "latin"`; as H (German) use `"german"`; otherwise leave it out
   and the language default applies (fr/it → latin, de → german, others → C D E).
-- If `mi-cancionero/config.json` exists, its `lang`, `notation` and
+- If `my-songbook/config.json` exists, its `lang`, `notation` and
   `output_dir` are the user's standing choices. If it does not exist, create it
   from this first request (`{"lang": "<their language>"}`) without asking.
-- If the `cancionero` command is missing, run `pip install -e .` in the repo
+- If the `chordbinder` command is missing, run `pip install -e .` in the repo
   root once.
-- If no locale file exists for the language (`src/cancionero/locales/`), copy
+- If no locale file exists for the language (`src/chordbinder/locales/`), copy
   `en.json` to `<code>.json`, translate the values, and continue. Mention at
   the end that it could be contributed upstream.
 
@@ -70,12 +70,12 @@ Most songs are copyrighted. **Do not reproduce their lyrics.**
   three words of the line (`"cue": "On a cobwebbed…"`), and `lyrics_url`
   points to a licensed lyrics page so the user can follow along.
 - Full lyrics only if the user put the text in their own private copy,
-  `mi-cancionero/letras/<Artist> - <Title>.txt`. Then align the chords over
+  `my-songbook/lyrics/<Artist> - <Title>.txt`. Then align the chords over
   that text using `chordpro` lines (`"A[G]mazing grace"`). Never fetch lyrics
   from the web to fill that file.
 - Public-domain songs (old traditional songs, hymns) may include full lyrics;
   set `"license": "public-domain"` and cite why.
-- Never commit anything under `mi-cancionero/` to the public repository.
+- Never commit anything under `my-songbook/` to the public repository.
 
 ## 4. Playing level (intermediate)
 
@@ -83,7 +83,7 @@ Most songs are copyrighted. **Do not reproduce their lyrics.**
   don't add jazz extensions the recording doesn't need.
 - If the song uses very hard chords, add an intermediate adaptation and say in
   `notes` exactly what changed versus the original.
-- Run `cancionero capo <song.json>`. If a capo makes it clearly easier, write
+- Run `chordbinder capo <song.json>`. If a capo makes it clearly easier, write
   that as a suggestion in `notes` but keep the original key in `key`. If the
   recording itself uses a capo, use `capo` + `shapes_key` and write chords as
   shapes.
@@ -92,10 +92,10 @@ Most songs are copyrighted. **Do not reproduce their lyrics.**
 ## 5. Writing the song file
 
 ```
-cancionero new "<Artist>" "<Title>" --lang <code>     # creates mi-cancionero/temas/<Artist> - <Title>.json
+chordbinder new "<Artist>" "<Title>" --lang <code>     # creates my-songbook/songs/<Artist> - <Title>.json
 ```
 
-Fill it following `src/cancionero/schema/song.schema.json` (see
+Fill it following `src/chordbinder/schema/song.schema.json` (see
 `examples/amazing-grace.json`). Key points:
 
 - Chords always in American notation in the file (C, F#m, Bb7). The PDF
@@ -117,9 +117,9 @@ Fill it following `src/cancionero/schema/song.schema.json` (see
 ## 6. Render and check before you finish
 
 ```
-cancionero check "<song.json>"                         # schema + fits on one page
-cancionero build "<song.json>" --png mi-cancionero/preview
-cancionero index mi-cancionero/temas                   # updates mi-cancionero/indice.md
+chordbinder check "<song.json>"                         # schema + fits on one page
+chordbinder build "<song.json>" --png my-songbook/preview
+chordbinder index my-songbook/songs                   # updates my-songbook/index.md
 ```
 
 - `check`/`build` print a JSON report. Fix every warning (missing chord
@@ -128,19 +128,19 @@ cancionero index mi-cancionero/temas                   # updates mi-cancionero/i
 - **Look at the PNG previews** of both pages: page 1 has the whole song on one
   sheet, chords sit over the right words, nothing is cut. Fix and rebuild if
   not.
-- PDFs go to `output_dir` from the config, or `mi-cancionero/pdf/`, named
+- PDFs go to `output_dir` from the config, or `my-songbook/pdf/`, named
   `Artist - Title.pdf`.
 
 ## 7. Other requests
 
-- **Transpose:** `cancionero transpose <song.json> --to-key Am -o <new.json>`
+- **Transpose:** `chordbinder transpose <song.json> --to-key Am -o <new.json>`
   rewrites chords and diagrams, and prints barre chords and a capo
   suggestion. Check the positions stay comfortable; tabs are not transposed
   (they are flagged).
-- **Full songbook:** `cancionero songbook mi-cancionero/temas -o
-  mi-cancionero/pdf/Songbook.pdf` (index first, sorted by artist).
+- **Full songbook:** `chordbinder songbook my-songbook/songs -o
+  my-songbook/pdf/Songbook.pdf` (index first, sorted by artist).
 - **Old template files** (Spanish keys `titulo`, `columnas`…):
-  `cancionero migrate old.json -o new.json`.
+  `chordbinder migrate old.json -o new.json`.
 
 ## 8. Final message (short, in the user's language)
 

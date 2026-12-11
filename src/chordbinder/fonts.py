@@ -66,7 +66,7 @@ def _find_fallback() -> str | None:
     if _fallback_tried:
         return _fallback
     _fallback_tried = True
-    env = os.environ.get("CANCIONERO_FONT")
+    env = os.environ.get("CHORDBINDER_FONT")
     cands = ([(env, 0 if env.lower().endswith(".ttc") else None)] if env else []) + FALLBACK_CANDIDATES
     for path, idx in cands:
         if not path or not os.path.exists(path):

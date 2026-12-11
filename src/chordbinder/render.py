@@ -575,7 +575,7 @@ def draw_song(c, s: dict, lang=None, notation=None, first_page_no=None) -> Repor
     if bad:
         rep.unsupported_chars = sorted(bad)
         rep.warnings.append("no installed font can draw: " + "".join(sorted(bad))
-                            + " (set CANCIONERO_FONT to a TrueType font that covers them)")
+                            + " (set CHORDBINDER_FONT to a TrueType font that covers them)")
     page1(c, song, rep, first_page_no)
     c.showPage()
     page2(c, song, rep, first_page_no + 1 if first_page_no else None)
@@ -589,7 +589,7 @@ def render(s: dict, out_path: str, lang=None, notation=None) -> Report:
     F.register()
     c = canvas.Canvas(out_path, pagesize=A4)
     c.setTitle(f"{s['artist']} - {s['title']}")
-    c.setAuthor("cancionero")
+    c.setAuthor("chordbinder")
     rep = draw_song(c, s, lang, notation)
     c.save()
     rep.file = out_path

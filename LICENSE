@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Cancionero contributors
+Copyright (c) 2026 ChordBinder contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -20,5 +20,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The bundled DejaVu fonts (src/cancionero/fonts/) have their own free license:
-see src/cancionero/fonts/LICENSE-DejaVu.txt.
+The bundled DejaVu fonts (src/chordbinder/fonts/) have their own free license:
+see src/chordbinder/fonts/LICENSE-DejaVu.txt.

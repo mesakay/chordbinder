@@ -1,6 +1,6 @@
 # Your personal songbook: songs, lyrics you pasted, PDFs. Never published.
-mi-cancionero/
-!mi-cancionero/.gitkeep
+my-songbook/
+!my-songbook/.gitkeep
 *.pdf
 __pycache__/
 *.egg-info/

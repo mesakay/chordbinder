@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/cancionero/cancionero/schema/song.schema.json",
-  "title": "Cancionero song",
+  "$id": "https://github.com/chordbinder/chordbinder/schema/song.schema.json",
+  "title": "ChordBinder song",
   "type": "object",
   "additionalProperties": false,
   "properties": {
