@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "chordbinder"
 version = "1.0.0"
-description = "Your own guitar songbook: an AI agent finds and verifies chords and tabs, and prints two-page PDFs in your language."
+description = "Your own guitar songbook in any language: an AI agent finds and cross-checks chords and tabs, and prints clean two-page PDFs."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"
@@ -13,6 +13,10 @@ dependencies = ["reportlab>=3.6", "jsonschema>=4.0", "pypdfium2>=4.0", "pillow"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "pdfplumber>=0.10"]
+
+[project.urls]
+Homepage = "https://github.com/Altis-Salta/chordbinder"
+Issues = "https://github.com/Altis-Salta/chordbinder/issues"
 
 [project.scripts]
 chordbinder = "chordbinder.cli:main"
