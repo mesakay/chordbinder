@@ -163,8 +163,9 @@ _STATUS_ES = {"verified": "verificado", "discrepancy": "fuentes con diferencias"
 def cmd_fetch_lyrics(args):
     """Create the private song file from the provider engine.
 
-    Copyrighted lyric text is not copied: the sheet gets a QR to a licensed
-    lyrics page. Full text only from the user's own file or public domain.
+    Printable lyric text is imported only from the user's file, public domain,
+    or a provider whose documented terms explicitly permit full-text reuse.
+    The PDF never substitutes a QR code for missing lyrics.
     """
     from .providers import Query
     eng = _engine(args)
@@ -211,8 +212,14 @@ def cmd_fetch_lyrics(args):
     if own:
         song["sections"] = LY.lyrics_to_sections(own.read_text(encoding="utf-8"))
     link = report.get("lyrics_link")
-    if link:
+    if own:
+        lyrics_destination = "user_file"
+    elif link:
+        # Kept as provenance metadata for integrations; never rendered as a QR.
         song["lyrics_url"] = link["url"]
+        lyrics_destination = "licensed_provider_link_only"
+    else:
+        lyrics_destination = "no_printable_lyrics_source"
     song["sources"] = report.get("sources", []) + report.get("attribution", [])
     song["notes"] = notes
     notation = normalize_notation(args.notation) if args.notation else config().get("notation")
@@ -230,9 +237,12 @@ def cmd_fetch_lyrics(args):
         return 2
     lib.save(song, out)
     warnings = []
-    if not (song.get("lyrics_url") or own):
-        warnings.append("Sin página de letra con licencia: la hoja sale sin QR de letra"
-                        + (" (falta CHORDBINDER_MUSIXMATCH_KEY)." if not _ready(eng, "musixmatch") else "."))
+    if not own:
+        warnings.append(
+            "No se obtuvo texto de letra autorizado para imprimir. El PDF no agrega QR ni enlaces "
+            "en sustitución de la letra; la página 1 conserva los acordes hasta que exista texto "
+            "de dominio público, aportado por el usuario o habilitado por un proveedor."
+        )
     if not song.get("key") or not song.get("tempo"):
         warnings.append("Sin tonalidad/tempo de los proveedores"
                         + (" (falta CHORDBINDER_GETSONGBPM_KEY)" if not _ready(eng, "getsongbpm") else "")
@@ -243,6 +253,7 @@ def cmd_fetch_lyrics(args):
     print(json.dumps({
         "ok": True, "file": str(out), "key": song.get("key"), "tempo": song.get("tempo"),
         "album": song.get("album"), "lyrics_url": song.get("lyrics_url"),
+        "lyrics_destination": lyrics_destination,
         "lyrics_lines": sum(len(x["lines"]) for x in song["sections"]) if own else 0,
         "chords": report.get("chords", {}).get("status"), "notes": notes, "instrumental": instrumental,
         "warnings": warnings, "errors": report.get("errors", []),
@@ -399,7 +410,7 @@ def main(argv=None) -> int:
     p.set_defaults(fn=cmd_contrast)
 
     for name in ("prepare", "fetch-lyrics"):
-        p = sub.add_parser(name, help="Crear el tema privado con datos contrastados y QR a la letra con licencia.")
+        p = sub.add_parser(name, help="Crear el tema privado con datos musicales y letra imprimible cuando esté disponible.")
         p.add_argument("title", help="Título exacto o aproximado del tema.")
         p.add_argument("artist", help="Artista o intérprete.")
         p.add_argument("--album", help="Álbum para mejorar la coincidencia.")

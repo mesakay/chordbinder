@@ -1,8 +1,7 @@
-"""Musixmatch: link to the licensed lyrics page (printed as a QR code).
+"""Musixmatch: identify a track and retain its licensed lyrics-page URL.
 
-Needs an API key (https://developer.musixmatch.com). ChordBinder only asks
-for the track match and keeps `track_share_url`; it never requests or
-stores the lyric body.
+The current API integration does not request or store a lyric body. The URL
+is kept as source metadata and is never rendered as a QR code in the PDF.
 """
 from __future__ import annotations
 
@@ -31,7 +30,7 @@ class Musixmatch(Provider):
     key_env = "CHORDBINDER_MUSIXMATCH_KEY"
     terms = Terms(access="api", terms_url="https://about.musixmatch.com/apiterms", rate_limit_s=0.5,
                   attribution="Letra: Musixmatch", lyrics_text=False,
-                  note="Enlace con licencia a la letra (QR). No se guarda el texto.")
+                  note="Referencia a página de letras; esta integración no obtiene texto imprimible.")
 
     def _track(self, q: Query) -> dict | None:
         if not q.artist:

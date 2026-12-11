@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chordbinder"
-version = "1.2.0"
+version = "1.2.2"
 description = "Your own guitar songbook in any language: an AI agent finds and cross-checks chords and tabs, and prints clean two-page PDFs."
 readme = "README.md"
 license = "MIT"

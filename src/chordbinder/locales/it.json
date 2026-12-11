@@ -51,5 +51,6 @@
   },
   "easy_shape_note": "* = versione facile dell'accordo, senza barré completo (livello principiante).",
   "lyrics_scan": "Scansiona il codice per vedere il testo sul telefono",
-  "other_sources": "altre fonti"
+  "other_sources": "altre fonti",
+  "lyrics_search_scan": "Scansiona per cercare il testo di questa canzone sul Web"
 }

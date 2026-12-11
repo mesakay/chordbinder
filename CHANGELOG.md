@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.2
+- Removed QR-code and Google-search fallbacks from both A4 pages. A QR/link is no longer used as a substitute for printed lyrics.
+- `prepare` keeps a licensed lyrics-page URL only as source metadata; it does not place it in the PDF.
+- The first A4 page prints inline lyrics when authorized text is present; otherwise it remains a clean chord sheet and reports that printable lyrics were unavailable.
+- Updated Claude Code instructions and Spanish/English documentation to prevent the QR fallback from being reintroduced.
+
+## 1.2.1 - 2026-12-11
+
+- `prepare` now always gives the player a lyrics destination: an authorized
+  provider page when one is found, otherwise a multilingual Google search QR.
+- Full lyric printing remains available for public-domain, user-supplied, or
+  explicitly licensed full-text content; no unlicensed lyrics are scraped.
+- The A4 renderer keeps inline lyrics on page 1 and suppresses a redundant QR.
+
+# Changelog
+
 ## 1.2.0
 
 - Multi-provider engine (`src/chordbinder/providers/`, design in

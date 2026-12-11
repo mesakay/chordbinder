@@ -114,26 +114,27 @@ offer alternatives (another version, chords only without tabs…).
 
 ## 3. Lyrics and copyright (important)
 
-Most songs are copyrighted. **Do not reproduce their lyrics, not even a few
-words per line**, and never copy lyrics from a site without a licence (LRCLIB,
-chord sites, lyric aggregators). This is a fixed rule of the tool; if the user
-insists, explain it in one sentence and move on.
+Never scrape or reproduce complete copyrighted lyrics from unlicensed
+websites, search-result pages, or user-contributed lyric databases.
 
 - Create the song file with
   `python -m chordbinder prepare "<Title>" "<Artist>" --lang <code> --level <level> --notation <C|Do|H>`
-  (`fetch-lyrics` is the same command). It fills key, tempo, album, sources
-  and `lyrics_url`: a QR code to a **licensed** lyrics page (Musixmatch, or
-  one you verified on the artist's official site), so the player sings from
-  the phone while reading the chords on paper. It never copies lyric text.
+  (`fetch-lyrics` is the same command). It fills available metadata, source
+  information, and a lyrics provider reference when one exists. A provider
+  link is provenance only; it is never printed as a QR code.
+- **Never put a QR code, Google search link, or web address on either A4 page
+  as a substitute for the requested lyrics.** If printable lyric text is not
+  available, keep page 1 clean and chord-focused and state the limitation in
+  the final message.
 - Cues are structural, never lyric text: repeats and bar counts
   (`"(x2)"`, `"2 bars each"`, `"instrumental"`, `"tab, page 2"`).
-- Full lyrics only when the user gives the text on their own (saved in
+- Print full lyrics only when the user supplies the text (saved in
   `my-songbook/lyrics/<Artist> - <Title>.txt`, picked up by `prepare`, or
-  `--lyrics-file`) or the song is public domain (`"license": "public-domain"`,
-  cite why). Do not ask the user to paste lyrics. Then write every line as a
-  `chordpro` line (`"A[G]mazing grace"`), each chord right before the syllable
-  where it changes. Keep the text exactly as given. The renderer drops the
-  QR when the lyrics are printed.
+  `--lyrics-file`), the song is public domain (`"license": "public-domain"`,
+  cite why), or a provider's documented terms explicitly allow full-text
+  reproduction. Do not scrape lyrics from ordinary Google results. Then write
+  every line as a `chordpro` line (`"A[G]mazing grace"`), each chord right
+  before the syllable where it changes. Keep the text exactly as given.
 - Never commit anything under `my-songbook/` to the public repository.
 
 ## 4. Playing level (beginner / intermediate / advanced)
@@ -196,9 +197,10 @@ python -m chordbinder index my-songbook/songs                   # updates my-son
 - `check`/`build` print a JSON report. Fix every warning (missing chord
   diagrams, characters no font can draw) and every fit error (shorten repeats)
   and build again.
-- **Look at the PNG previews** of both pages: page 1 has the song lyrics with
-  chords over the right syllables (or the chords with the lyrics QR), and
-  page 2 has chord diagrams and verified intro/riff/solo tabs. Nothing is cut. Fix and rebuild if not.
+- **Look at the PNG previews** of both pages: page 1 has printable song
+  lyrics with chords over the right syllables when authorized text is available
+  (otherwise a clean chord sheet, never a QR substitute), and page 2 has chord
+  diagrams and verified intro/riff/solo tabs. Nothing is cut. Fix and rebuild if not.
 - PDFs go to `output_dir` from the config, or `my-songbook/pdf/`, named
   `Artist - Title.pdf`.
 

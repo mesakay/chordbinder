@@ -1,13 +1,8 @@
-"""Lyrics on the sheet.
+"""Lyrics preparation for the printable first A4 page.
 
-ChordBinder prints full lyric text only when it may: public-domain songs, or
-text the user supplies themselves (`my-songbook/lyrics/<Artist> - <Title>.txt`).
-For copyrighted songs the sheet carries a QR code to a licensed lyrics page,
-found by the provider engine (see `providers/musixmatch.py`).
-
-LRCLIB, which version 1.1.0 used to import lyrics, hosts user-contributed
-lyrics without a licence from the rights holders; it is now used only for
-metadata (`providers/lrclib.py`) and its lyric text is never stored.
+Full text is currently accepted from user-provided files and public-domain
+songs. Provider URLs are provenance metadata only: the renderer never turns
+them into QR codes or substitutes them for lyric text.
 """
 from __future__ import annotations
 
@@ -42,3 +37,4 @@ def user_lyrics_file(workspace: str | Path, artist: str, title: str) -> Path | N
     from .render import safe_filename
     p = Path(workspace) / "lyrics" / (safe_filename(f"{artist} - {title}") + ".txt")
     return p if p.is_file() else None
+

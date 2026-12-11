@@ -51,5 +51,6 @@
   },
   "easy_shape_note": "* = versão fácil do acorde, sem pestana completa (nível iniciante).",
   "lyrics_scan": "Escaneie o código para ver a letra no celular",
-  "other_sources": "outras fontes"
+  "other_sources": "outras fontes",
+  "lyrics_search_scan": "Escaneie para buscar a letra desta música na web"
 }
