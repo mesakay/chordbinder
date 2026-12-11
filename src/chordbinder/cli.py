@@ -14,15 +14,34 @@ from reportlab.pdfgen import canvas
 from . import chords as C
 from . import library as lib
 from . import render as R
+from . import lyrics as LY
 
 WORKSPACE = Path("my-songbook")
+
+
+def normalize_notation(value: str | None) -> str | None:
+    """Accept both technical notation names and the musician-facing C/Do/H labels."""
+    if value is None:
+        return None
+    aliases = {
+        "american": "american", "c": "american", "c d e": "american", "c/d/e": "american",
+        "latin": "latin", "do": "latin", "do re mi": "latin", "do/re/mi": "latin",
+        "german": "german", "h": "german",
+    }
+    key = value.strip().casefold()
+    if key not in aliases:
+        raise argparse.ArgumentTypeError("Usá C/D/E (american), Do/Re/Mi (latin) o H (alemana).")
+    return aliases[key]
 
 
 def config() -> dict:
     """Optional user settings in my-songbook/config.json:
     {"lang": "es", "notation": "american", "level": "intermediate", "output_dir": "C:/Users/me/songbook"}"""
     p = WORKSPACE / "config.json"
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    if data.get("notation"):
+        data["notation"] = normalize_notation(data["notation"])
+    return data
 
 
 def _out_dir(args) -> Path:
@@ -57,7 +76,7 @@ def cmd_build(args):
         s = _apply_transpose(_load_checked(path), args)
         out = _out_dir(args) / R.output_name(s)
         try:
-            rep = R.render(s, str(out), args.lang or config().get("lang"), args.notation or config().get("notation"))
+            rep = R.render(s, str(out), args.lang or config().get("lang"), normalize_notation(args.notation) or config().get("notation"))
         except R.FitError as e:
             print(f"{path}: {e}", file=sys.stderr)
             status = 2
@@ -74,7 +93,7 @@ def cmd_check(args):
     c = canvas.Canvas(io.BytesIO(), pagesize=A4)
     try:
         R.F.register()
-        rep = R.draw_song(c, s, args.lang or config().get("lang"), args.notation or config().get("notation"))
+        rep = R.draw_song(c, s, args.lang or config().get("lang"), normalize_notation(args.notation) or config().get("notation"))
     except R.FitError as e:
         print(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False))
         return 2
@@ -82,6 +101,47 @@ def cmd_check(args):
     d["ok"] = not d["warnings"]
     print(json.dumps(d, ensure_ascii=False))
     return 0 if d["ok"] else 1
+
+
+def cmd_fetch_lyrics(args):
+    """Fetch lyrics into a private ChordBinder JSON song file."""
+    try:
+        result = LY.get_lyrics(args.title, args.artist, args.album)
+    except (LY.LyricsLookupError, ValueError) as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
+        return 2
+
+    lang = args.lang or config().get("lang") or "es"
+    level = args.level or config().get("level") or "intermediate"
+    song = lib.scaffold(args.artist, args.title, lang, level)
+    song["album"] = result.album or (args.album or "")
+    song["sections"] = LY.lyrics_to_sections(result.plain_lyrics)
+    song["sources"] = [result.source_url, "https://lrclib.net/docs"]
+    song["lyrics_url"] = result.source_url
+    song["notes"] = [
+        f"Letra obtenida de {result.provider} (registro {result.record_id or 'sin ID'}). "
+        "Verificar que corresponda a la versión elegida y completar los acordes, riffs y tablaturas."
+    ]
+    notation = normalize_notation(args.notation) if args.notation else config().get("notation")
+    if notation:
+        song["notation"] = notation
+    folder = Path(args.out or WORKSPACE / "songs")
+    folder.mkdir(parents=True, exist_ok=True)
+    out = folder / (R.safe_filename(f"{args.artist} - {args.title}") + ".json")
+    if out.exists() and not args.force:
+        print(json.dumps({"ok": False, "error": f"{out} ya existe; usá --force para reemplazarlo."}, ensure_ascii=False))
+        return 2
+    errs = lib.validate(song)
+    if errs:
+        print(json.dumps({"ok": False, "error": "El tema generado no pasó la validación.", "details": errs}, ensure_ascii=False))
+        return 2
+    lib.save(song, out)
+    print(json.dumps({
+        "ok": True, "file": str(out), "title": result.title, "artist": result.artist,
+        "album": result.album, "provider": result.provider, "lyrics_lines": sum(len(x["lines"]) for x in song["sections"]),
+        "message": "Letra importada. Falta contrastar y ubicar acordes, y añadir riffs/tablaturas verificables."
+    }, ensure_ascii=False))
+    return 0
 
 
 def cmd_transpose(args):
@@ -120,7 +180,7 @@ def cmd_index(args):
 
 def cmd_songbook(args):
     lang = args.lang or config().get("lang") or "en"
-    reps = lib.songbook(_songs(args.folder), args.output, lang, args.notation or config().get("notation"))
+    reps = lib.songbook(_songs(args.folder), args.output, lang, normalize_notation(args.notation) or config().get("notation"))
     print(json.dumps({"file": args.output, "songs": len(reps),
                       "warnings": [w for r in reps for w in r.warnings]}, ensure_ascii=False))
     return 0
@@ -185,7 +245,8 @@ def main(argv=None) -> int:
 
     def lang_opts(p):
         p.add_argument("--lang", help="PDF language (es, en, pt, fr, it, de...). Default: the song's 'lang'.")
-        p.add_argument("--notation", choices=C.NOTATIONS, help="Chord names: american (C), latin (Do), german (H).")
+        p.add_argument("--notation", type=normalize_notation,
+                       metavar="C|Do|H", help="Nomenclatura de acordes: C/D/E, Do/Re/Mi o H (alemana).")
 
     def tr_opts(p):
         g = p.add_mutually_exclusive_group()
@@ -205,6 +266,17 @@ def main(argv=None) -> int:
     lang_opts(p)
     tr_opts(p)
     p.set_defaults(fn=cmd_check)
+
+    p = sub.add_parser("fetch-lyrics", help="Buscar una letra y crear el tema privado para completar con acordes y tablaturas.")
+    p.add_argument("title", help="Título exacto o aproximado del tema.")
+    p.add_argument("artist", help="Artista o intérprete.")
+    p.add_argument("--album", help="Álbum para mejorar la coincidencia.")
+    p.add_argument("--lang", help="Idioma de los rótulos del PDF (por defecto, config.json o español).")
+    p.add_argument("--level", choices=("beginner", "intermediate", "advanced"), help="Nivel (por defecto, config.json o intermedio).")
+    p.add_argument("--notation", type=normalize_notation, metavar="C|Do|H", help="Nomenclatura de acordes.")
+    p.add_argument("-o", "--out", help="Carpeta de salida (por defecto my-songbook/songs).")
+    p.add_argument("--force", action="store_true", help="Reemplazar un JSON existente con el mismo nombre.")
+    p.set_defaults(fn=cmd_fetch_lyrics)
 
     p = sub.add_parser("transpose", help="Write a transposed copy of a song.")
     p.add_argument("song")

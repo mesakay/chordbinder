@@ -94,3 +94,45 @@ def test_preview_works_with_the_basic_install(tmp_path):
     out = tmp_path / "pdf"
     assert cli.main(["build", str(EXAMPLES / "amazing-grace.json"), "-o", str(out), "--png", str(tmp_path / "png")]) == 0
     assert len(list((tmp_path / "png").glob("*.png"))) == 2
+
+
+def test_fetch_lyrics_creates_private_chordpro_song(monkeypatch, tmp_path, capsys):
+    from chordbinder import lyrics
+    from chordbinder.lyrics import LyricsResult
+
+    def fake_get(title, artist, album=None):
+        return LyricsResult("LRCLIB", 123, title, artist, "Album", 210,
+                            "First line\nSecond line\n\nThird stanza")
+    monkeypatch.setattr(lyrics, "get_lyrics", fake_get)
+    out = tmp_path / "songs"
+    assert cli.main(["fetch-lyrics", "My Song", "My Artist", "--notation", "Do", "-o", str(out)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ok"] is True and payload["lyrics_lines"] == 3
+    song = lib.load(out / "My Artist - My Song.json")
+    assert song["notation"] == "latin"
+    assert song["sections"][0]["lines"][0] == {"chordpro": "First line"}
+    assert song["sections"][1]["lines"][0] == {"chordpro": "Third stanza"}
+    assert lib.validate(song) == []
+
+
+def test_notation_aliases_and_config(tmp_path, monkeypatch):
+    from chordbinder.cli import normalize_notation
+    assert normalize_notation("C") == "american"
+    assert normalize_notation("Do/Re/Mi") == "latin"
+    assert normalize_notation("H") == "german"
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "my-songbook").mkdir()
+    (tmp_path / "my-songbook" / "config.json").write_text('{"notation":"Do"}', encoding="utf-8")
+    assert cli.config()["notation"] == "latin"
+
+
+def test_fetch_lyrics_failure_is_reported_without_creating_file(monkeypatch, tmp_path, capsys):
+    from chordbinder import lyrics
+    def fail(*args, **kwargs):
+        raise lyrics.LyricsLookupError("No se encontró una letra para esa combinación.")
+    monkeypatch.setattr(lyrics, "get_lyrics", fail)
+    out = tmp_path / "songs"
+    assert cli.main(["fetch-lyrics", "Missing", "Artist", "-o", str(out)]) == 2
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ok"] is False
+    assert not out.exists()

@@ -300,7 +300,14 @@ def header(c, song: Song, page_no: str | None = None):
             col = 0
     if col:
         y -= 12
-    if s.get("lyrics_url"):
+    # Printed lyrics are the primary sing-along view. Keep the QR only as a
+    # fallback for chord-only sheets; showing it above inline lyrics wastes
+    # valuable room on the first A4 page.
+    has_inline_lyrics = any(
+        ln.get("lyric") is not None or "chordpro" in ln
+        for sec in iter_sections(song.s) for ln in sec["lines"]
+    )
+    if s.get("lyrics_url") and not has_inline_lyrics:
         y = lyrics_qr(c, s["lyrics_url"], L, y)
     y -= 3
     r = s.get("strum")

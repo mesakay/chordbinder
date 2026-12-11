@@ -4,8 +4,8 @@
 song; it looks up the chords and tabs, checks them against at least two
 reliable sources, and prints a clean two-page A4 sheet you can keep in a binder:
 
-- **Page 1** – the whole song on one sheet (no page turns): key, capo, tuning,
-  tempo, strumming, and every section with its chords.
+- **Page 1** – available song lyrics with chords aligned over the matching
+  syllables, plus key, capo, tuning, tempo, strumming and song sections.
 - **Page 2** – diagrams for every chord, tabs for the intro, riffs and solo,
   and the list of sources.
 
@@ -33,10 +33,9 @@ You can also say it all at once: `Wonderwall Oasis beginner`. Beginners get open
 it helps and only the main riff; advanced players get the original voicings
 and the full tabs, solo included.
 
-To sing along, the sheet has a QR code that opens the lyrics on a licensed page: read them on your phone while you play from the paper.
+**Page 1 prints the lyrics with chords positioned above the matching syllables** whenever a provider returns a usable match. The initial lyrics adapter queries LRCLIB and stores its source record in the private song JSON. If the lyrics are unavailable or the recording match is uncertain, ChordBinder reports that limitation and may provide a verified external lyrics link instead of inventing text.
 
-After those questions it asks nothing else: the rest (capo, adaptations)
-it decides and tells you at the end.
+**Page 2 contains chord diagrams and verifiable tablature** for the intro, riffs and solos. Unverified parts are labelled rather than guessed. The search works across genres and languages where sources exist, but no catalog can guarantee every recording in the world.
 
 ## Install (3 steps)
 
@@ -68,16 +67,12 @@ uploaded (it is in `.gitignore`). To save the PDFs somewhere else, create
 
 ## About lyrics
 
-Song lyrics are copyrighted, so neither the agent nor this repository copies
-them. Each line shows its chords with structural cues (repeats, bars, "tab, page 2"), plus a QR code to a
-licensed lyrics page. If you have the lyrics yourself, put them in
-`my-songbook/lyrics/Artist - Title.txt` and the agent will place the chords
-over the right syllables in your private copy. Public-domain songs (see
-`examples/`) can include full lyrics.
+The lyrics lookup is provider-based (LRCLIB is the initial adapter). Run `chordbinder fetch-lyrics "Title" "Artist"` to import a matching record into a private ChordBinder JSON file as ChordPro lines. The AI agent then researches and places verified chords above the corresponding syllables. Availability, recording match and usage terms depend on the provider and track; LRCLIB does not cover every song. The project does not bypass access controls, and copyrighted lyrics must not be committed to the public repository. Additional official/licensed providers can be integrated in `src/chordbinder/lyrics.py`.
 
 ## The command-line tool
 
 ```
+chordbinder fetch-lyrics "Title" "Artist" --lang es --notation Do  # import lyrics to a private song JSON
 chordbinder new "Artist" "Title" --lang es     # empty song file to fill
 chordbinder check song.json                    # validate + make sure page 1 fits
 chordbinder build song.json --png previews/    # PDF (+ PNG previews)
@@ -90,9 +85,11 @@ chordbinder preview file.pdf
 ```
 
 Song files follow a JSON schema: `src/chordbinder/schema/song.schema.json`.
-Chords are stored in American notation and converted when printing. Lines can
-be written as `{"chords": "G  C", "cue": "(x2)"}` or, for lyrics you
-own or public-domain songs, in ChordPro style: `{"chordpro": "A[G]mazing grace"}`.
+Chords are stored in American notation and converted when printing. Choose
+`--notation C` / `american` for C-D-E, `--notation Do` / `latin` for Do-Re-Mi,
+or `--notation H` / `german` for German notation. Lines can be written as
+`{"chords": "G  C", "cue": "(x2)"}` or in ChordPro style:
+`{"chordpro": "A[G]mazing grace"}`.
 Common open and barre chords are drawn automatically; add `chord_shapes` only
 for unusual voicings.
 
