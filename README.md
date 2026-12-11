@@ -33,9 +33,8 @@ You can also say it all at once: `Wonderwall Oasis beginner`. Beginners get open
 it helps and only the main riff; advanced players get the original voicings
 and the full tabs, solo included.
 
-It only asks a question when a title belongs to different songs by different
-artists. Everything else (which version, capo, adaptations) it decides and
-tells you.
+After those questions it asks nothing else: the rest (capo, adaptations)
+it decides and tells you at the end.
 
 ## Install (3 steps)
 

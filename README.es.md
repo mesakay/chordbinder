@@ -27,9 +27,8 @@ podés decirlo todo junto: `Wonderwall Oasis principiante`. En principiante van 
 versiones fáciles, capo si ayuda y solo el riff principal; en avanzado, las
 posiciones originales y la tablatura completa, con el solo.
 
-Solo te pregunta algo cuando un título corresponde a canciones distintas de
-distintos artistas. Todo lo demás (qué versión, capo, adaptaciones) lo decide
-y te lo cuenta al final.
+Después de esas preguntas no te pregunta nada más: lo demás (capo,
+adaptaciones) lo decide y te lo cuenta al final.
 
 ## Instalación (3 pasos)
 
