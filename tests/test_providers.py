@@ -108,7 +108,7 @@ def test_no_lyric_text_or_keys_anywhere(tmp_path):
     assert cached and "SECRET LYRIC LINE" not in cached
     assert "k1" not in cached and "k2" not in cached
     assert "k1" not in json.dumps(r) and "k2" not in json.dumps(r)
-    assert not any("lyrics.get" in u for u in web.calls)     # never asks Musixmatch for the body
+    assert not any("track.lyrics.get" in u for u in web.calls)  # no full-text request without print licence
 
 
 def test_missing_key_falls_back_to_other_providers(tmp_path):
@@ -253,7 +253,7 @@ def test_providers_status_lists_terms(tmp_path):
     st = {s["provider"]: s for s in PV.status(eng.providers)}
     assert st["musicbrainz"]["ready"] and st["musicbrainz"]["rate_limit_s"] >= 1
     assert not st["getsongbpm"]["ready"] and "CHORDBINDER_GETSONGBPM_KEY" in st["getsongbpm"]["reason"]
-    assert st["lrclib"]["lyrics_text"] is False and st["musixmatch"]["lyrics_text"] is False
+    assert st["lrclib"]["lyrics_text"] is False and st["musixmatch"]["lyrics_text"] is True
 
 
 def test_config_order_and_disable(tmp_path):

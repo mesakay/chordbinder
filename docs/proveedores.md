@@ -17,7 +17,7 @@ chordbinder/providers/
   musicbrainz.py versiones: artista, año, álbum, duración (sin clave)
   lrclib.py      duración, álbum, si es instrumental (la letra NO se usa)
   getsongbpm.py  tonalidad y tempo (clave gratuita + enlace obligatorio)
-  musixmatch.py  enlace con licencia a la letra (clave); nunca guarda el texto
+  musixmatch.py  API de letras licenciadas (clave; texto completo solo con permiso de impresión confirmado)
   local.py       evidencia guardada por el agente o el usuario (acordes, tabs)
 ```
 
@@ -32,6 +32,7 @@ class Provider:
     def versions(self, q) -> list[Version]
     def metadata(self, q) -> list[Evidence]   # key, tempo, duration, album, year...
     def lyrics_link(self, q) -> LyricsLink | None
+    def lyrics_text(self, q) -> dict | None  # solo texto habilitado por licencia
     def chords(self, q) -> list[ChordChart]
 ```
 
@@ -69,15 +70,18 @@ valor siempre viaja con su fuente, así el PDF lista las fuentes reales.
 | MusicBrainz | API pública, sin clave | versiones, año, álbum, duración | 1 consulta/s, User-Agent con contacto |
 | LRCLIB | API pública, sin clave | duración, álbum, instrumental | moderado (0,5 s); **la letra no se guarda** |
 | GetSongBPM | API, clave gratuita | tonalidad, tempo, compás | enlace a getsongbpm.com obligatorio |
-| Musixmatch | API, clave | `track_share_url` (referencia a la página de letra) | no ofrece texto imprimible en esta integración |
+| Musixmatch | API, clave | `matcher.track.get` + `track.lyrics.get` | texto completo solo si el plan/contrato habilita reproducción, impresión y conservación; las respuestas de letra no se cachean |
 | Cifraclub, LaCuerda, Ultimate Guitar, Songsterr | sin API pública; sus términos no permiten bajar el sitio automáticamente | el agente los abre en el navegador como haría una persona y guarda los acordes que leyó con la URL (proveedor `local`) | uno por vez |
 | Usuario / dominio público | archivos propios | todo, incluida la letra | — |
 
 **Letras**: el motor imprime texto completo cuando es de dominio público, lo
 aporta el usuario o una API concede expresamente permiso para reproducirlo.
-No extrae ni copia letras completas desde sitios no licenciados. La URL de
-Musixmatch queda como metadato de procedencia; nunca se imprime un QR, enlace
-ni búsqueda web en las hojas A4 para sustituir la letra.
+Musixmatch se consulta mediante `matcher.track.get` y `track.lyrics.get`.
+La importación está desactivada por defecto: requiere la confirmación explícita
+`musixmatch_print_license_confirmed: true` en `my-songbook/config.json` o
+`CHORDBINDER_MUSIXMATCH_PRINT_LICENSE=1`, y solo debe activarse si el contrato
+vigente autoriza reproducción, impresión y conservación local. No se usa Google
+como fuente. Nunca se imprime un QR o enlace para sustituir la letra.
 
 ## 6. Caché y límites
 
@@ -90,15 +94,16 @@ ni búsqueda web en las hojas A4 para sustituir la letra.
 ## 7. Claves
 
 Variables de entorno o `my-songbook/config.json` (nunca en el repo):
-`CHORDBINDER_GETSONGBPM_KEY`, `CHORDBINDER_MUSIXMATCH_KEY`.
+`CHORDBINDER_GETSONGBPM_KEY`, `CHORDBINDER_MUSIXMATCH_KEY` y, solo cuando el
+contrato lo permita, `CHORDBINDER_MUSIXMATCH_PRINT_LICENSE=1`.
 Sin clave, ese proveedor figura como "no configurado" y el resto sigue.
 
 ## 8. Comandos
 
 - `chordbinder providers` – estado de cada proveedor y sus términos.
 - `chordbinder lookup "Tema" ["Artista"]` – versiones + tonalidad/tempo
-  contrastados + enlace a la letra, en JSON (lo usa el agente).
+  contrastados + disponibilidad de texto de letra, en JSON (lo usa el agente).
 - `chordbinder contrast fuente1.json fuente2.json` – compara acordes.
-- `chordbinder prepare` – crea el tema con datos contrastados e incorpora un
-  archivo de letra propio si se proporciona. No agrega QR ni enlaces a las
-  hojas A4 cuando falta texto imprimible.
+- `chordbinder prepare` – crea el tema con datos contrastados e incorpora
+  letra propia o texto completo de Musixmatch cuando el contrato confirmado
+  permite imprimirlo. No agrega QR ni enlaces a las hojas A4 como sustituto.

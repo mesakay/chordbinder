@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.3
+- Added Musixmatch full-lyrics retrieval through the licensed `track.lyrics.get` endpoint after matching the exact recording.
+- Full-text import is disabled by default. It requires explicit confirmation that the account contract permits reproduction, local retention and printing (`musixmatch_print_license_confirmed` or `CHORDBINDER_MUSIXMATCH_PRINT_LICENSE=1`). An API key alone is not a licence.
+- Licensed lyric responses are excluded from the HTTP cache; restricted or visibly truncated responses are not presented as complete lyrics.
+- `prepare` imports eligible text into ChordPro sections for direct printing on A4 page 1; copyright and attribution metadata are retained in the song sources.
+- No Google lookup is used as a lyric source or QR fallback. The PDF never substitutes a QR for the requested lyrics.
+- Added tests for licensed full-text import, cache exclusion and the default-off permission gate.
+
 ## 1.2.2
 - Removed QR-code and Google-search fallbacks from both A4 pages. A QR/link is no longer used as a substitute for printed lyrics.
 - `prepare` keeps a licensed lyrics-page URL only as source metadata; it does not place it in the PDF.
@@ -13,8 +21,6 @@
 - Full lyric printing remains available for public-domain, user-supplied, or
   explicitly licensed full-text content; no unlicensed lyrics are scraped.
 - The A4 renderer keeps inline lyrics on page 1 and suppresses a redundant QR.
-
-# Changelog
 
 ## 1.2.0
 

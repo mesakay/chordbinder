@@ -67,13 +67,13 @@ uploaded (it is in `.gitignore`). To save the PDFs somewhere else, create
 
 ## About lyrics
 
-**Multi-provider engine.** ChordBinder doesn't depend on a single database: `chordbinder lookup "Title" "Artist"` asks several providers (MusicBrainz for recordings, GetSongBPM for key and tempo, LRCLIB for duration, Musixmatch for licensed lyrics-page references (not printable lyric text), plus the chord sources the agent saved in `my-songbook/sources/`), falls back when one fails, and cross-checks the answers: a value is *verified* only when two providers agree. Answers are cached on disk and each site's rate limit and terms of use are respected (`chordbinder providers` lists them). Design: [docs/proveedores.md](docs/proveedores.md). Optional free keys: `CHORDBINDER_GETSONGBPM_KEY`, `CHORDBINDER_MUSIXMATCH_KEY` (environment or `my-songbook/config.json` → `provider_keys`).
+**Multi-provider engine.** ChordBinder doesn't depend on a single database: `chordbinder lookup "Title" "Artist"` asks several providers (MusicBrainz for recordings, GetSongBPM for key and tempo, LRCLIB for duration, Musixmatch for licensed lyrics (full text only when the account contract permits printing and local retention), plus the chord sources the agent saved in `my-songbook/sources/`), falls back when one fails, and cross-checks the answers: a value is *verified* only when two providers agree. Answers are cached on disk and each site's rate limit and terms of use are respected (`chordbinder providers` lists them). Design: [docs/proveedores.md](docs/proveedores.md). Keys: `CHORDBINDER_GETSONGBPM_KEY`, `CHORDBINDER_MUSIXMATCH_KEY` (environment or `my-songbook/config.json` → `provider_keys`). Full Musixmatch lyric import additionally requires explicit confirmation that the account contract permits printing and local retention: `musixmatch_print_license_confirmed: true` in `my-songbook/config.json` or `CHORDBINDER_MUSIXMATCH_PRINT_LICENSE=1`. An API key alone does not grant those rights.
 
 ## The command-line tool
 
 ```
 chordbinder providers                         # which providers are ready, and their terms
-chordbinder lookup "Title" ["Artist"]         # recordings, key/tempo cross-checked, lyrics link
+chordbinder lookup "Title" ["Artist"]         # recordings, key/tempo cross-checked, lyric availability
 chordbinder contrast a.json b.json            # compare two chord sources
 chordbinder prepare "Title" "Artist" --lang es --notation Do  # private song JSON from the engine (alias: fetch-lyrics)
 chordbinder new "Artist" "Title" --lang es     # empty song file to fill

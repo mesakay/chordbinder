@@ -101,8 +101,16 @@ def wonderwall_routes():
         q = parse_qs(urlsplit(url).query)
         assert q.get("api_key"), "GetSongBPM needs the key"
         return GSB_SONG if "/song/" in url else GSB_SEARCH
+    def mxm(url):
+        if "track.lyrics.get" in url:
+            return {"message": {"header": {"status_code": 200}, "body": {"lyrics": {
+                "lyrics_body": "AUTHORIZED TEST VERSE\nAUTHORIZED TEST CHORUS",
+                "lyrics_copyright": "Test copyright attribution", "restricted": 0,
+                "lyrics_language": "en", "backlink_url": "https://www.musixmatch.com/lyrics/Oasis/Wonderwall"
+            }}}}
+        return MXM
     return {"musicbrainz.org": MB_WONDERWALL, "lrclib.net": LRCLIB,
-            "getsongbpm.com": gsb, "musixmatch.com": MXM}
+            "getsongbpm.com": gsb, "musixmatch.com": mxm}
 
 
 def fake_engine_http(monkeypatch, routes=None):

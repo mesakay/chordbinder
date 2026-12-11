@@ -109,7 +109,7 @@ def test_fetch_lyrics_uses_engine_and_never_copies_lyrics(monkeypatch, tmp_path,
     song = lib.load(out / "Oasis - Wonderwall.json")
     assert song["notation"] == "latin"
     assert song["lyrics_url"] == "https://www.musixmatch.com/lyrics/Oasis/Wonderwall"
-    assert payload["lyrics_destination"] == "licensed_provider_link_only"
+    assert payload["lyrics_destination"] == "no_printable_lyrics_source"
     assert song["key"] == "F#m" and song["tempo"] == "87"
     assert "chordpro" not in json.dumps(song)
     assert any("getsongbpm.com" in s for s in song["sources"])
@@ -118,6 +118,37 @@ def test_fetch_lyrics_uses_engine_and_never_copies_lyrics(monkeypatch, tmp_path,
     # nothing from LRCLIB's lyric text, and no API key, reached the cache
     cache = "".join(f.read_text(encoding="utf-8") for f in (tmp_path / "my-songbook" / ".cache").rglob("*.json"))
     assert cache and "SECRET LYRIC LINE" not in cache and "k1" not in cache and "k2" not in cache
+
+
+def test_prepare_imports_musixmatch_full_text_only_with_explicit_print_license(monkeypatch, tmp_path, capsys):
+    from fake_http import fake_engine_http
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("CHORDBINDER_GETSONGBPM_KEY", "k1")
+    monkeypatch.setenv("CHORDBINDER_MUSIXMATCH_KEY", "k2")
+    fake = fake_engine_http(monkeypatch)
+    (tmp_path / "my-songbook").mkdir()
+    (tmp_path / "my-songbook" / "config.json").write_text(
+        '{"musixmatch_print_license_confirmed": true}', encoding="utf-8")
+    out = tmp_path / "songs"
+    assert cli.main(["prepare", "Wonderwall", "Oasis", "-o", str(out)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    song = lib.load(out / "Oasis - Wonderwall.json")
+    assert payload["lyrics_destination"] == "musixmatch_licensed_api"
+    assert payload["lyrics_lines"] == 2
+    assert song["sections"][0]["lines"][0]["chordpro"] == "AUTHORIZED TEST VERSE"
+    # Simulate the chord-research step: chord tags are aligned over lyric words.
+    song["sections"][0]["lines"][0]["chordpro"] = "[Em]AUTHORIZED TEST VERSE"
+    song["sections"][0]["lines"][1]["chordpro"] = "[G]AUTHORIZED TEST CHORUS"
+    lib.save(song, out / "Oasis - Wonderwall.json")
+    assert "Test copyright attribution" in song["sources"]
+    lyric_requests = [u for u in fake.calls if "track.lyrics.get" in u]
+    assert len(lyric_requests) == 1
+    cache_text = "".join(f.read_text(encoding="utf-8") for f in (tmp_path / "my-songbook" / ".cache").rglob("*.json"))
+    assert "AUTHORIZED TEST VERSE" not in cache_text
+    pdf_dir = tmp_path / "pdf"
+    assert cli.main(["build", str(out / "Oasis - Wonderwall.json"), "-o", str(pdf_dir)]) == 0
+    pdf = pdf_dir / "Oasis - Wonderwall.pdf"
+    assert pdf.is_file() and pdf.stat().st_size > 1000
 
 
 def test_fetch_lyrics_with_user_text(monkeypatch, tmp_path, capsys):
@@ -154,7 +185,7 @@ def test_fetch_lyrics_offline_without_cache_still_creates_song(tmp_path, monkeyp
     payload = json.loads(capsys.readouterr().out)
     assert payload["ok"] is True
     assert any(a["result"] == "error" for a in payload["attempts"])
-    assert any("no agrega QR" in n for n in payload["warnings"])
+    assert any("No se obtuvo texto completo" in n for n in payload["warnings"])
 
 
 
@@ -171,7 +202,7 @@ def test_prepare_does_not_insert_a_google_qr_when_no_printable_lyrics(monkeypatc
     song = lib.load(out / "Unknown Artist - Song Without Match.json")
     assert payload["lyrics_destination"] == "no_printable_lyrics_source"
     assert "lyrics_url" not in song
-    assert any("no agrega QR" in warning for warning in payload["warnings"])
+    assert any("No se obtuvo texto completo" in warning for warning in payload["warnings"])
 
 def test_existing_song_is_not_overwritten(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
