@@ -16,8 +16,8 @@ dependencies = ["reportlab>=3.6", "jsonschema>=4.0", "pypdfium2>=4.0", "pillow"]
 dev = ["pytest>=7", "pdfplumber>=0.10"]
 
 [project.urls]
-Homepage = "https://github.com/Altis-Salta/chordbinder"
-Issues = "https://github.com/Altis-Salta/chordbinder/issues"
+Homepage = "https://github.com/mesakayapp/chordbinder"
+Issues = "https://github.com/mesakayapp/chordbinder/issues"
 
 [project.scripts]
 chordbinder = "chordbinder.cli:main"
