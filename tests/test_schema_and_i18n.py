@@ -46,6 +46,8 @@ def test_no_pdfs_or_private_songs_in_repo():
     assert "my-songbook/" in gitignore
 
 
-def test_claude_md_says_song_name_means_build_the_sheet():
+def test_claude_md_defines_the_three_question_flow():
     text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
-    assert "do NOT offer a menu" in text and "SKILL.md" in text
+    assert "Qué tema querés tocar hoy" in text
+    assert "Pick the version" in text and "Pick the level" in text
+    assert "SKILL.md" in text

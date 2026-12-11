@@ -1,6 +1,6 @@
 ---
 name: chordbinder
-description: Make a printable two-page guitar sheet (chords + tabs) for a song the user names, in the user's language and at their level (beginner, intermediate or advanced). Use whenever the user gives a song title (with or without artist or level), asks to transpose a song, or asks for their full songbook. Start working immediately; never answer a song name with a menu.
+description: Make a printable two-page guitar sheet (chords + tabs) for a song, in the user's language and at their level (beginner, intermediate or advanced). Use at the start of every conversation in this repository, whenever the user gives a song title, asks to transpose a song, or asks for their full songbook. Ask only three things (song, which artist if several recorded it, level), then work alone.
 ---
 
 # ChordBinder – guitar songbook agent
@@ -29,17 +29,26 @@ finished PDF, not a conversation.
   `en.json` to `<code>.json`, translate the values, and continue. Mention at
   the end that it could be contributed upstream.
 
-## 1. When to ask (almost never)
+## 1. The conversation (three short questions, then work alone)
 
-Ask **only** when the title matches *different songs by different artists* and
-the user gave no artist (e.g. "Creep": Radiohead or TLC). Ask once, listing the
-options with artist and year. Everything else you decide yourself and report
-at the end:
+1. **Song.** If the user has not named a song yet, ask only "What song do
+   you want to play today?" in their language ("¿Qué tema querés tocar hoy?").
+2. **Version / artist.** If they gave a title without an artist and it is
+   recorded by different artists (different songs with that title, or
+   well-known covers), search first and then offer the choices: artist, year,
+   and original / cover / acoustic. Use the AskUserQuestion tool when
+   available (one option per recording, most famous first, at most 4; the
+   user can type another), otherwise a short numbered list. If there is one
+   clear recording, or the artist was given, skip this question.
+3. **Level.** Ask beginner / intermediate / advanced (AskUserQuestion or a
+   numbered list), unless the request already says it ("Wonderwall
+   principiante", "advanced") or `my-songbook/config.json` has a `level` and
+   the user did not ask for another one.
 
-- Several versions of the same song (studio, acoustic, live, covers): use the
-  original studio recording unless the user named a version.
-- Comfortable capo position, adaptations for an intermediate player, source
-  disagreements: decide following the rules below and write a note.
+After that, **do not ask anything else**: decide versions within the chosen
+recording (studio unless they chose live/acoustic), capo, adaptations and
+source disagreements yourself, following the rules below, and report them at
+the end.
 
 ## 2. Research and verification
 
@@ -101,11 +110,8 @@ song).
 
 ## 4. Playing level (beginner / intermediate / advanced)
 
-Pick the level **without asking**:
-1. from the request ("Wonderwall principiante", "Hotel California advanced",
-   "fácil", "easy", "pro"…);
-2. otherwise `level` in `my-songbook/config.json`;
-3. otherwise **intermediate**.
+The level comes from step 1.3 (the user's choice, the request itself, or
+the config). If the user skips the question, use **intermediate**.
 
 Write it in the song file (`"level": "beginner" | "intermediate" | "advanced"`)
 and adapt the research and the sheet:

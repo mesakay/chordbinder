@@ -27,8 +27,9 @@ agent:  (searches, cross-checks 2+ sources, writes the song file, renders and
         Done: key F#m, capo 2 (Em shapes)… saved to my-songbook/pdf/Oasis - Wonderwall.pdf
 ```
 
-Add a level if you want: `Wonderwall beginner`, `Wonderwall advanced`
-(default: intermediate). Beginners get open chords, easy shapes, a capo when
+The agent asks three things: what song you want to play, which artist when
+several recorded it, and your level (beginner, intermediate or advanced).
+You can also say it all at once: `Wonderwall Oasis beginner`. Beginners get open chords, easy shapes, a capo when
 it helps and only the main riff; advanced players get the original voicings
 and the full tabs, solo included.
 
