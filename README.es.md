@@ -31,7 +31,7 @@ y te lo cuenta al final.
    [Claude Code](https://docs.claude.com/en/docs/claude-code/overview).
 2. Bajá este repositorio e instalá la herramienta:
    ```
-   git clone https://github.com/mesakayapp/chordbinder.git
+   git clone https://github.com/mesakay/chordbinder.git
    cd chordbinder
    python -m pip install -e .
    ```
