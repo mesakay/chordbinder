@@ -76,8 +76,16 @@ class Engine:
         if with_versions:
             report["versions"] = self.versions(q)
             if not q.artist:
-                artists = {norm(v["artist"]) for v in report["versions"]}
+                vs = report["versions"]
+                artists = {norm(v["artist"]) for v in vs}
                 report["needs_choice"] = len(artists) > 1
+                # A clear original carries many releases; a very common title
+                # (hymns, "Hallelujah"...) buries it under same-named songs.
+                clear = bool(vs) and vs[0].get("earliest") and vs[0].get("releases", 0) >= 20
+                report["versions_confidence"] = "high" if clear else "low"
+                if not clear:
+                    report["versions_note"] = ("Título muy común: la lista puede no incluir la grabación más "
+                                               "conocida. Confirmá con una búsqueda web antes de ofrecer opciones.")
         if q.artist:
             evidence = [e for _, ev in self._ask("metadata", "metadata", q) for e in ev]
             fields = consensus(evidence, self.order)

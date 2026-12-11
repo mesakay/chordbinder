@@ -57,7 +57,9 @@ the end.
 
 0. **Start with the provider engine** (no web search needed for this part):
    `python -m chordbinder lookup "<Title>" "<Artist>"` (artist optional: without
-   it you get the recordings list for question 1.2, and `needs_choice`).
+   it you get the recordings list for question 1.2, and `needs_choice`; if
+   `versions_confidence` is `low` the title is very common and the famous
+   recording may be missing: confirm with your web search).
    It returns, cross-checked between providers, the recordings
    (MusicBrainz), key / tempo / time signature (GetSongBPM, plus your saved
    sources), duration and album, a licensed lyrics link (Musixmatch), the

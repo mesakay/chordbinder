@@ -300,3 +300,22 @@ def test_without_artist_the_famous_original_is_found_past_the_covers(tmp_path):
     assert not any(v["artist"] == "Danni Carlos" for v in vs)          # "Ao Vivo" is live
     assert any(v["album"] == "Alive in Spirit" for v in vs)             # "Alive" is not "live"
     assert not any("Mixtape" in v["album"] for v in vs)
+    assert eng.lookup(Query("Wonderwall"))["versions_confidence"] == "high"
+
+
+def test_common_title_without_clear_original_is_flagged(tmp_path):
+    hymns = {"recordings": [_rec(f"h{i}", f"Choir {i}", f"Hymns {i}", f"19{70 + i}", 2) for i in range(5)]}
+    for r in hymns["recordings"]:
+        r["title"] = "Hallelujah"
+    eng, _, _ = engine(tmp_path, FakeWeb({"musicbrainz.org": hymns}))
+    r = eng.lookup(Query("Hallelujah"))
+    assert r["versions_confidence"] == "low" and "búsqueda web" in r["versions_note"]
+
+
+def test_featured_artist_credit_is_grouped_with_main_artist(tmp_path):
+    a = _rec("s1", "Soda Stereo", "Signos", "1986", 50)
+    b = _rec("s2", "Soda Stereo", "Lo esencial de Soda Stereo", "2009", 3, secondary=["Compilation"])
+    b["artist-credit"] = [{"name": "Soda Stereo", "joinphrase": " con "}, {"name": "Fabián Quintiero"}]
+    eng, _, _ = engine(tmp_path, FakeWeb({"musicbrainz.org": {"recordings": [a, b]}}))
+    vs = eng.versions(Query("Wonderwall", "Soda Stereo"))
+    assert len(vs) == 1 and vs[0]["album"] == "Signos"

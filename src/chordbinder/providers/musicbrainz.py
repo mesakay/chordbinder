@@ -142,7 +142,8 @@ class MusicBrainz(Provider):
                         duration=round(length / 1000) if length else None, provider=self.name,
                         url=f"https://musicbrainz.org/recording/{rec.get('id')}",
                         score=score, kind=kind, releases=len(rec.get("releases") or []))
-            k = (norm(artist), norm(v.title), norm(dis))
+            main = ((rec.get("artist-credit") or [{}])[0].get("name") or artist)
+            k = (norm(main), norm(v.title), norm(dis))
             g = groups.setdefault(k, {"best": None, "releases": 0})
             g["releases"] += v.releases
             best = g["best"]
