@@ -1,0 +1,40 @@
+{
+  "$schema": "../src/cancionero/schema/song.schema.json",
+  "schema_version": 1,
+  "lang": "fr",
+  "notation": "latin",
+  "license": "public-domain",
+  "title": "Frère Jacques",
+  "artist": "Traditionnel",
+  "key": "C",
+  "capo": 0,
+  "tuning": "standard",
+  "tempo": "~100 BPM",
+  "difficulty": "easy",
+  "added": "2026-12-10",
+  "sections": [
+    {
+      "type": "verse",
+      "lines": [
+        {
+          "chordpro": "[C]Frère Jacques, frère Jacques"
+        },
+        {
+          "chordpro": "[C]Dormez-vous ? Dormez-vous ?"
+        },
+        {
+          "chordpro": "[C]Sonnez les matines, [G7]sonnez les ma[C]tines"
+        },
+        {
+          "chordpro": "[C]Ding, [G7]daing, [C]dong. Ding, [G7]daing, [C]dong."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Exemple du domaine public : montre la notation latine (Do, Sol7) et les étiquettes en français."
+  ],
+  "sources": [
+    "Chanson traditionnelle française (XVIIIe siècle), domaine public."
+  ]
+}

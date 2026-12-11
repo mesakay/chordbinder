@@ -1,0 +1,40 @@
+{
+  "$schema": "../src/cancionero/schema/song.schema.json",
+  "schema_version": 1,
+  "lang": "es",
+  "notation": "latin",
+  "license": "public-domain",
+  "title": "Arroz con leche",
+  "artist": "Tradicional",
+  "key": "C",
+  "capo": 0,
+  "tuning": "standard",
+  "tempo": "~110 BPM, 3/4",
+  "difficulty": "easy",
+  "added": "2026-12-10",
+  "sections": [
+    {
+      "type": "verse",
+      "lines": [
+        {
+          "chordpro": "A[C]rroz con leche, me quiero ca[G7]sar"
+        },
+        {
+          "chordpro": "con una señorita de San Nico[C]lás"
+        },
+        {
+          "chordpro": "que sepa co[C]ser, que sepa bor[G7]dar"
+        },
+        {
+          "chordpro": "que sepa abrir la puerta para ir a ju[C]gar"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Ejemplo de dominio público: muestra la notación latina (Do, Sol7) y las etiquetas en español. Acordes: armonización propia de este ejemplo."
+  ],
+  "sources": [
+    "Canción infantil tradicional, dominio público."
+  ]
+}

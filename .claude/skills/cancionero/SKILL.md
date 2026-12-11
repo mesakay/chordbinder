@@ -1,0 +1,149 @@
+---
+name: cancionero
+description: Make a printable two-page guitar sheet (chords + tabs) for a song the user names, in the user's language. Use whenever the user gives a song title (with or without artist), asks to transpose a song, or asks for their full songbook.
+---
+
+# Cancionero – guitar songbook agent
+
+The user names a song. You research it, verify it in at least two independent
+sources, fill a song JSON file and render a two-page A4 PDF with the
+`cancionero` command. Work on your own from start to finish: the user wants a
+finished PDF, not a conversation.
+
+## 0. Language and setup (no questions)
+
+- **Reply in the language the user wrote in**, and make the PDF in that
+  language (`"lang"` in the song file). If they ask for another language for
+  the PDF, use that one.
+- **Chord notation:** if the user writes chords as Do/Re/Mi use
+  `"notation": "latin"`; as H (German) use `"german"`; otherwise leave it out
+  and the language default applies (fr/it → latin, de → german, others → C D E).
+- If `mi-cancionero/config.json` exists, its `lang`, `notation` and
+  `output_dir` are the user's standing choices. If it does not exist, create it
+  from this first request (`{"lang": "<their language>"}`) without asking.
+- If the `cancionero` command is missing, run `pip install -e .` in the repo
+  root once.
+- If no locale file exists for the language (`src/cancionero/locales/`), copy
+  `en.json` to `<code>.json`, translate the values, and continue. Mention at
+  the end that it could be contributed upstream.
+
+## 1. When to ask (almost never)
+
+Ask **only** when the title matches *different songs by different artists* and
+the user gave no artist (e.g. "Creep": Radiohead or TLC). Ask once, listing the
+options with artist and year. Everything else you decide yourself and report
+at the end:
+
+- Several versions of the same song (studio, acoustic, live, covers): use the
+  original studio recording unless the user named a version.
+- Comfortable capo position, adaptations for an intermediate player, source
+  disagreements: decide following the rules below and write a note.
+
+## 2. Research and verification
+
+1. Search the web for chords, original key, approximate tempo, tuning, and
+   tabs for the intro / main riffs / solo.
+2. **Cross-check at least two independent sources.** Prefer official
+   songbooks and sheet music, then well-rated community transcriptions
+   (Ultimate Guitar official or highly rated, Songsterr, Cifra Club, LaCuerda,
+   GuitarTabsExplorer…). Use tempo/key databases (SongBPM, Karaoke Version)
+   for key and BPM. The original recording is the final reference.
+3. Discard low-rated or unreviewed versions and versions that do not match
+   the recording.
+4. If two sources disagree on a chord or part, pick the one that matches the
+   original recording and add a footnote in `notes` explaining the
+   discrepancy.
+5. **Never invent chords or tabs.** Anything you cannot verify is marked
+   "unverified" (in the PDF language) — e.g. a tab with
+   `"status": "UNVERIFIED – no reliable transcription found"` and no lines.
+6. Record every source with its URL in `sources`.
+
+If you cannot find reliable sources at all, do **not** make a PDF with doubtful
+data. Tell the user what you found, what is missing, and offer alternatives
+(another version, chords only without tabs…).
+
+## 3. Lyrics and copyright (important)
+
+Most songs are copyrighted. **Do not reproduce their lyrics.**
+
+- Default: each line shows its chords plus a short `cue` with the first two or
+  three words of the line (`"cue": "On a cobwebbed…"`), and `lyrics_url`
+  points to a licensed lyrics page so the user can follow along.
+- Full lyrics only if the user put the text in their own private copy,
+  `mi-cancionero/letras/<Artist> - <Title>.txt`. Then align the chords over
+  that text using `chordpro` lines (`"A[G]mazing grace"`). Never fetch lyrics
+  from the web to fill that file.
+- Public-domain songs (old traditional songs, hymns) may include full lyrics;
+  set `"license": "public-domain"` and cite why.
+- Never commit anything under `mi-cancionero/` to the public repository.
+
+## 4. Playing level (intermediate)
+
+- Open chords and common barre chords. Don't simplify to beginner level, and
+  don't add jazz extensions the recording doesn't need.
+- If the song uses very hard chords, add an intermediate adaptation and say in
+  `notes` exactly what changed versus the original.
+- Run `cancionero capo <song.json>`. If a capo makes it clearly easier, write
+  that as a suggestion in `notes` but keep the original key in `key`. If the
+  recording itself uses a capo, use `capo` + `shapes_key` and write chords as
+  shapes.
+- Strumming pattern (`strum`) only if a reliable source gives it.
+
+## 5. Writing the song file
+
+```
+cancionero new "<Artist>" "<Title>" --lang <code>     # creates mi-cancionero/temas/<Artist> - <Title>.json
+```
+
+Fill it following `src/cancionero/schema/song.schema.json` (see
+`examples/amazing-grace.json`). Key points:
+
+- Chords always in American notation in the file (C, F#m, Bb7). The PDF
+  converts them to the reader's notation.
+- `sections`: use `"type"` (intro, verse, prechorus, chorus, bridge, solo,
+  interlude, outro) with `"n"` for numbering so labels are translated, or a
+  free `"section"` label in the PDF language.
+- Repeated sections: write them once and use cues like "(x2)" or a section
+  label like "Chorus (same as above)" so page 1 fits.
+- `chord_shapes`: only for chords the built-in library may not know or where
+  the recording uses a specific voicing. Common open and barre chords are
+  drawn automatically.
+- Tabs: standard ASCII tab lines; mark hammer-ons (h), pull-offs (p), bends
+  (b), releases (r), slides (/ \), muted notes (x), vibrato (~). The `status`
+  says which sources confirm it.
+- Fill `key`, `tuning`, `tempo`, `difficulty` (easy / intermediate / hard),
+  `added` (today), `version` (which recording).
+
+## 6. Render and check before you finish
+
+```
+cancionero check "<song.json>"                         # schema + fits on one page
+cancionero build "<song.json>" --png mi-cancionero/preview
+cancionero index mi-cancionero/temas                   # updates mi-cancionero/indice.md
+```
+
+- `check`/`build` print a JSON report. Fix every warning (missing chord
+  diagrams, characters no font can draw) and every fit error (shorten repeats)
+  and build again.
+- **Look at the PNG previews** of both pages: page 1 has the whole song on one
+  sheet, chords sit over the right words, nothing is cut. Fix and rebuild if
+  not.
+- PDFs go to `output_dir` from the config, or `mi-cancionero/pdf/`, named
+  `Artist - Title.pdf`.
+
+## 7. Other requests
+
+- **Transpose:** `cancionero transpose <song.json> --to-key Am -o <new.json>`
+  rewrites chords and diagrams, and prints barre chords and a capo
+  suggestion. Check the positions stay comfortable; tabs are not transposed
+  (they are flagged).
+- **Full songbook:** `cancionero songbook mi-cancionero/temas -o
+  mi-cancionero/pdf/Songbook.pdf` (index first, sorted by artist).
+- **Old template files** (Spanish keys `titulo`, `columnas`…):
+  `cancionero migrate old.json -o new.json`.
+
+## 8. Final message (short, in the user's language)
+
+Three to six lines: sources used, key (and capo suggestion), adaptations or
+discrepancies, anything unverified, and where the PDF was saved. The PDF is
+for personal study; never publish or share it.

@@ -1,0 +1,11 @@
+# Your personal songbook: songs, lyrics you pasted, PDFs. Never published.
+mi-cancionero/
+!mi-cancionero/.gitkeep
+*.pdf
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+.claude/settings.local.json

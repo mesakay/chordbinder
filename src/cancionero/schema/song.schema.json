@@ -1,0 +1,450 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cancionero/cancionero/schema/song.schema.json",
+  "title": "Cancionero song",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "lang": {
+      "type": "string",
+      "description": "Language of the PDF (ISO 639-1, e.g. es, en, pt-BR)."
+    },
+    "notation": {
+      "enum": [
+        "american",
+        "latin",
+        "german"
+      ],
+      "description": "How chords are printed: C / Do / H. Default depends on lang."
+    },
+    "title": {
+      "type": "string"
+    },
+    "artist": {
+      "type": "string"
+    },
+    "album": {
+      "type": "string"
+    },
+    "file": {
+      "type": "string",
+      "description": "Output PDF name. Default: 'Artist - Title.pdf'."
+    },
+    "version": {
+      "type": "string",
+      "description": "Which recording this follows (studio, acoustic, live...)."
+    },
+    "key": {
+      "type": "string",
+      "description": "Original key, American notation (e.g. Gm)."
+    },
+    "capo": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12
+    },
+    "shapes_key": {
+      "type": "string",
+      "description": "Key of the shapes played with the capo (e.g. Em with capo 3 for Gm)."
+    },
+    "tuning": {
+      "type": "string",
+      "description": "'standard' or the tuning, e.g. 'Eb Ab Db Gb Bb Eb'."
+    },
+    "tempo": {
+      "type": [
+        "integer",
+        "number",
+        "string"
+      ]
+    },
+    "meta": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "description": "Extra [label, value] rows for the header."
+    },
+    "strum": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "string"
+        },
+        "strokes": {
+          "type": "string",
+          "description": "Arrows aligned character by character with count."
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "count",
+        "strokes"
+      ]
+    },
+    "lyrics_url": {
+      "type": "string",
+      "description": "Link to a licensed lyrics page."
+    },
+    "difficulty": {
+      "type": "string",
+      "description": "easy | intermediate | hard, or a short free text."
+    },
+    "added": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "license": {
+      "type": "string",
+      "description": "'public-domain' for songs that may be shared (required for examples/)."
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "section": {
+            "type": "string",
+            "description": "Free label, in the PDF language."
+          },
+          "type": {
+            "enum": [
+              "intro",
+              "verse",
+              "prechorus",
+              "chorus",
+              "bridge",
+              "solo",
+              "interlude",
+              "outro"
+            ],
+            "description": "Standard section; the label is translated automatically."
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "chords": {
+                  "type": "string",
+                  "description": "Chord line in American notation (C D E F G A B, # and b). In lyric mode each chord starts at the column of the syllable it falls on."
+                },
+                "cue": {
+                  "type": "string",
+                  "description": "Short cue shown to the right of the chords (e.g. the first words of the line, '(x2)', '(riff, page 2)')."
+                },
+                "lyric": {
+                  "type": "string",
+                  "description": "Full lyric line, ONLY when the user supplied the text in their own local copy. Never in a public repository for copyrighted songs."
+                },
+                "chordpro": {
+                  "type": "string",
+                  "description": "Alternative to chords+lyric: ChordPro inline format, e.g. 'A[G]mazing grace'. Same copyright rule as lyric."
+                }
+              },
+              "required": [],
+              "oneOf": [
+                {
+                  "required": [
+                    "chords"
+                  ],
+                  "not": {
+                    "required": [
+                      "lyric",
+                      "cue"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "chordpro"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "chords"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "lyric"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "cue"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "section"
+            ]
+          },
+          {
+            "required": [
+              "type"
+            ]
+          }
+        ]
+      },
+      "minItems": 1,
+      "description": "Page 1 content; the renderer chooses one or two columns."
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "section": {
+              "type": "string",
+              "description": "Free label, in the PDF language."
+            },
+            "type": {
+              "enum": [
+                "intro",
+                "verse",
+                "prechorus",
+                "chorus",
+                "bridge",
+                "solo",
+                "interlude",
+                "outro"
+              ],
+              "description": "Standard section; the label is translated automatically."
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chords": {
+                    "type": "string",
+                    "description": "Chord line in American notation (C D E F G A B, # and b). In lyric mode each chord starts at the column of the syllable it falls on."
+                  },
+                  "cue": {
+                    "type": "string",
+                    "description": "Short cue shown to the right of the chords (e.g. the first words of the line, '(x2)', '(riff, page 2)')."
+                  },
+                  "lyric": {
+                    "type": "string",
+                    "description": "Full lyric line, ONLY when the user supplied the text in their own local copy. Never in a public repository for copyrighted songs."
+                  },
+                  "chordpro": {
+                    "type": "string",
+                    "description": "Alternative to chords+lyric: ChordPro inline format, e.g. 'A[G]mazing grace'. Same copyright rule as lyric."
+                  }
+                },
+                "required": [],
+                "oneOf": [
+                  {
+                    "required": [
+                      "chords"
+                    ],
+                    "not": {
+                      "required": [
+                        "lyric",
+                        "cue"
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "chordpro"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "chords"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "lyric"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "cue"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "lines"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "section"
+              ]
+            },
+            {
+              "required": [
+                "type"
+              ]
+            }
+          ]
+        }
+      },
+      "minItems": 1,
+      "maxItems": 2,
+      "description": "Manual column layout (instead of sections)."
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Footnotes for page 1: discrepancies between sources, adaptations, capo suggestions."
+    },
+    "chord_shapes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "frets": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -1,
+              "maximum": 24
+            },
+            "minItems": 6,
+            "maxItems": 6,
+            "description": "Low E to high e. -1 muted, 0 open."
+          },
+          "fingers": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "minItems": 6,
+            "maxItems": 6,
+            "description": "0 none, 1-4 fingers, 5 thumb."
+          },
+          "barre": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "[fret, from string, to string], strings numbered 1 (low E) to 6 (high e)."
+          }
+        },
+        "required": [
+          "name",
+          "frets"
+        ]
+      },
+      "description": "Diagrams. Chords not listed here are taken from the built-in library."
+    },
+    "chord_shapes_note": {
+      "type": "string"
+    },
+    "tabs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "Verification status and source."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "status",
+          "lines"
+        ]
+      }
+    },
+    "tab_legend": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "title",
+    "artist"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "sections"
+      ]
+    },
+    {
+      "required": [
+        "columns"
+      ]
+    }
+  ]
+}

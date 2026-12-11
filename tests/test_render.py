@@ -1,0 +1,111 @@
+import io
+
+import pdfplumber
+import pytest
+from reportlab.lib.units import cm
+
+from cancionero import render as R
+from conftest import long_song
+
+MIN_MARGIN = 1.5 * cm
+
+
+def build(song, tmp_path, **kw):
+    out = tmp_path / "out.pdf"
+    rep = R.render(song, str(out), **kw)
+    return out, rep
+
+
+def chars_inside_margins(page):
+    for ch in page.chars:
+        if ch["text"].strip():
+            assert ch["x0"] >= MIN_MARGIN - 0.5, ch
+            assert ch["x1"] <= page.width - MIN_MARGIN + 0.5, ch
+            assert ch["top"] >= MIN_MARGIN - 0.5, ch
+            assert ch["bottom"] <= page.height - MIN_MARGIN + 0.5, ch
+
+
+@pytest.mark.parametrize("name", ["amazing-grace", "frere-jacques", "arroz-con-leche"])
+def test_examples_render_two_pages_inside_margins(name, example, tmp_path):
+    out, rep = build(example(name), tmp_path)
+    assert rep.warnings == []
+    with pdfplumber.open(out) as pdf:
+        assert len(pdf.pages) == 2
+        for p in pdf.pages:
+            chars_inside_margins(p)
+
+
+def test_chords_sit_over_their_syllable(example, tmp_path):
+    out, _ = build(example("amazing-grace"), tmp_path)
+    with pdfplumber.open(out) as pdf:
+        words = pdf.pages[0].extract_words()
+    sweet = next(w for w in words if w["text"] == "sweet")
+    g7 = next(w for w in words if w["text"] == "G7" and w["bottom"] < sweet["top"] and sweet["top"] - w["bottom"] < 20)
+    assert abs(g7["x0"] - sweet["x0"]) < 1.0
+
+
+def test_latin_notation_and_french_labels(example, tmp_path):
+    out, _ = build(example("frere-jacques"), tmp_path)
+    with pdfplumber.open(out) as pdf:
+        p1 = pdf.pages[0].extract_text()
+        p2 = pdf.pages[1].extract_text()
+    assert "Sol7" in p1 and "Tonalité" in p1 and "Couplet" in p1
+    assert "accords et tablature" in p2
+
+
+def test_language_override(example, tmp_path):
+    out, _ = build(example("amazing-grace"), tmp_path, lang="de")
+    with pdfplumber.open(out) as pdf:
+        text = pdf.pages[0].extract_text()
+    assert "Tonart" in text and "Strophe 1" in text
+
+
+def test_long_song_still_fits_one_page(tmp_path):
+    out, rep = build(long_song(10, 8), tmp_path)
+    assert rep.columns == 2 and rep.font_size >= R.MIN_FS
+    with pdfplumber.open(out) as pdf:
+        assert len(pdf.pages) == 2
+        chars_inside_margins(pdf.pages[0])
+
+
+def test_too_long_song_fails_loudly(tmp_path):
+    with pytest.raises(R.FitError):
+        build(long_song(30, 10), tmp_path)
+
+
+def test_wide_lines_shrink_instead_of_being_cut(tmp_path):
+    song = long_song(2, 3)
+    song["sections"][0]["lines"][0]["cue"] = "a rather long cue " * 3
+    out, rep = build(song, tmp_path)
+    assert rep.font_size < R.MAX_FS
+    with pdfplumber.open(out) as pdf:
+        chars_inside_margins(pdf.pages[0])
+
+
+def test_transpose_recomputes_diagrams(example):
+    song = R.transpose_song(example("amazing-grace"), to_key="A")
+    assert song["key"] == "A"
+    assert R.all_chords(song) == ["A", "D", "E", "A7"]
+    shapes, missing = R.resolve_shapes(song)
+    assert missing == []
+    assert "not transposed" in song["tabs"][0]["status"]
+
+
+def test_unknown_chord_gets_placeholder_and_warning(tmp_path):
+    song = long_song(1, 1)
+    song["sections"][0]["lines"][0]["chords"] = "C13#11"
+    out, rep = build(song, tmp_path)
+    assert rep.missing_shapes == ["C13#11"] and rep.warnings
+
+
+def test_non_latin_scripts(tmp_path):
+    song = long_song(1, 2)
+    song["title"] = "Песня – Τραγούδι"
+    out, rep = build(song, tmp_path)
+    assert rep.unsupported_chars == []
+    cjk = long_song(1, 2)
+    cjk["title"] = "さくら"
+    out, rep = build(cjk, tmp_path)
+    if R.F._find_fallback() is None:
+        pytest.skip("no CJK TrueType font installed")
+    assert rep.unsupported_chars == []

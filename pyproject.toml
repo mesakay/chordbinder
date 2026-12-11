@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cancionero"
+version = "1.0.0"
+description = "Your own guitar songbook: an AI agent finds and verifies chords and tabs, and prints two-page PDFs in your language."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = ["reportlab>=3.6", "jsonschema>=4.0"]
+
+[project.optional-dependencies]
+preview = ["pypdfium2>=4.0", "pillow"]
+dev = ["pytest>=7", "pdfplumber>=0.10", "pypdfium2>=4.0", "pillow"]
+
+[project.scripts]
+cancionero = "cancionero.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cancionero = ["fonts/*", "locales/*.json", "schema/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

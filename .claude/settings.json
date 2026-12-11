@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch",
+      "Bash(cancionero:*)",
+      "Bash(python -m cancionero:*)",
+      "Bash(python3 -m cancionero:*)",
+      "Bash(pip install -e .:*)",
+      "Read(./**)",
+      "Edit(./mi-cancionero/**)"
+    ],
+    "deny": [
+      "Bash(git push:*)"
+    ]
+  }
+}

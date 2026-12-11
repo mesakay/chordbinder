@@ -1,0 +1,96 @@
+{
+  "$schema": "../src/cancionero/schema/song.schema.json",
+  "schema_version": 1,
+  "lang": "en",
+  "license": "public-domain",
+  "title": "Amazing Grace",
+  "artist": "John Newton (lyrics, 1779) – traditional tune NEW BRITAIN",
+  "file": "Traditional - Amazing Grace.pdf",
+  "version": "Hymn, simple folk accompaniment",
+  "key": "G",
+  "capo": 0,
+  "tuning": "standard",
+  "tempo": "~80 BPM, 3/4",
+  "difficulty": "easy",
+  "added": "2026-12-10",
+  "strum": {
+    "count": "1   2   3",
+    "strokes": "↓   ↓   ↑",
+    "note": "Waltz feel: bass note on 1, strum on 2 and 3."
+  },
+  "sections": [
+    {
+      "type": "intro",
+      "lines": [
+        {
+          "chords": "G   C   G   D",
+          "cue": "(one bar each)"
+        }
+      ]
+    },
+    {
+      "type": "verse",
+      "n": 1,
+      "lines": [
+        {
+          "chordpro": "A[G]mazing grace, how [G7]sweet the [C]sound"
+        },
+        {
+          "chordpro": "That [G]saved a wretch like [D]me"
+        },
+        {
+          "chordpro": "I [G]once was lost, but [G7]now am [C]found"
+        },
+        {
+          "chordpro": "Was [G]blind, but [D]now I [G]see"
+        }
+      ]
+    },
+    {
+      "type": "verse",
+      "n": 2,
+      "lines": [
+        {
+          "chordpro": "'Twas [G]grace that taught my [G7]heart to [C]fear"
+        },
+        {
+          "chordpro": "And [G]grace my fears re[D]lieved"
+        },
+        {
+          "chordpro": "How [G]precious did that [G7]grace ap[C]pear"
+        },
+        {
+          "chordpro": "The [G]hour I [D]first be[G]lieved"
+        }
+      ]
+    },
+    {
+      "type": "outro",
+      "lines": [
+        {
+          "chords": "G   D   G",
+          "cue": "(let ring)"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Public-domain example included with the project. Chords: common hymnal harmony, arranged for this example."
+  ],
+  "tabs": [
+    {
+      "title": "Melody – first phrase",
+      "status": "Example transcription of the public-domain tune (NEW BRITAIN).",
+      "lines": [
+        "    A-  ma-zing  grace how sweet the sound",
+        "B|---------0-----0------------------------|",
+        "G|------0-----0--------2---0--------------|",
+        "D|--0----------------------------2---0----|"
+      ]
+    }
+  ],
+  "sources": [
+    "Lyrics: John Newton, Olney Hymns (1779), public domain.",
+    "Tune: NEW BRITAIN (1829), public domain."
+  ]
+}
