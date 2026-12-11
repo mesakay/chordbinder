@@ -27,7 +27,7 @@ podés decirlo todo junto: `Wonderwall Oasis principiante`. En principiante van 
 versiones fáciles, capo si ayuda y solo el riff principal; en avanzado, las
 posiciones originales y la tablatura completa, con el solo.
 
-**Página 1 tiene los acordes, con la letra debajo cuando se puede imprimir** (dominio público o tu propio texto en `my-songbook/lyrics/`). En temas con derechos de autor ChordBinder no copia la letra: la hoja trae un QR a una página con licencia (Musixmatch o el sitio del artista), para cantar desde el celular mientras leés los acordes en papel.
+**Página 1 imprime la letra con los acordes alineados cuando hay texto que se puede reproducir** (dominio público, texto aportado por el usuario o una fuente que autorice expresamente su impresión). ChordBinder no reemplaza la letra por un QR: si no hay texto imprimible, la hoja queda con los acordes y se informa la limitación.
 
 **Página 2 contiene los diagramas de acordes y las tablaturas** de la introducción, riffs y solos que se puedan verificar. Si una parte no tiene una transcripción fiable, se marca como no verificada en vez de inventarla.
 
@@ -65,7 +65,7 @@ Con `"notation": "latin"` los acordes salen como Do, Re, Mi. También podés ele
 
 ## Sobre las letras
 
-**Motor multi-proveedor.** ChordBinder no depende de una sola base: `chordbinder lookup "Tema" "Artista"` consulta varios proveedores (MusicBrainz para las versiones, GetSongBPM para tonalidad y tempo, LRCLIB para la duración, Musixmatch para el enlace a la letra con licencia, y las fuentes de acordes que el agente guardó en `my-songbook/sources/`), pasa al siguiente si uno falla y contrasta las respuestas: un dato queda *verificado* solo si coinciden dos proveedores. Guarda caché en disco y respeta el límite de consultas y los términos de cada sitio (`chordbinder providers` los muestra). Diseño: [docs/proveedores.md](docs/proveedores.md). Claves gratuitas opcionales: `CHORDBINDER_GETSONGBPM_KEY`, `CHORDBINDER_MUSIXMATCH_KEY` (variable de entorno o `my-songbook/config.json` → `provider_keys`).
+**Motor multi-proveedor.** ChordBinder no depende de una sola base: `chordbinder lookup "Tema" "Artista"` consulta varios proveedores (MusicBrainz para las versiones, GetSongBPM para tonalidad y tempo, LRCLIB para la duración, Musixmatch para referencias a páginas de letras (no texto imprimible), y las fuentes de acordes que el agente guardó en `my-songbook/sources/`), pasa al siguiente si uno falla y contrasta las respuestas: un dato queda *verificado* solo si coinciden dos proveedores. Guarda caché en disco y respeta el límite de consultas y los términos de cada sitio (`chordbinder providers` los muestra). Diseño: [docs/proveedores.md](docs/proveedores.md). Claves gratuitas opcionales: `CHORDBINDER_GETSONGBPM_KEY`, `CHORDBINDER_MUSIXMATCH_KEY` (variable de entorno o `my-songbook/config.json` → `provider_keys`).
 
 ## Comandos
 

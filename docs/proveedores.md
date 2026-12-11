@@ -69,14 +69,15 @@ valor siempre viaja con su fuente, así el PDF lista las fuentes reales.
 | MusicBrainz | API pública, sin clave | versiones, año, álbum, duración | 1 consulta/s, User-Agent con contacto |
 | LRCLIB | API pública, sin clave | duración, álbum, instrumental | moderado (0,5 s); **la letra no se guarda** |
 | GetSongBPM | API, clave gratuita | tonalidad, tempo, compás | enlace a getsongbpm.com obligatorio |
-| Musixmatch | API, clave | `track_share_url` (QR a la letra) | nunca se guarda `lyrics_body` |
+| Musixmatch | API, clave | `track_share_url` (referencia a la página de letra) | no ofrece texto imprimible en esta integración |
 | Cifraclub, LaCuerda, Ultimate Guitar, Songsterr | sin API pública; sus términos no permiten bajar el sitio automáticamente | el agente los abre en el navegador como haría una persona y guarda los acordes que leyó con la URL (proveedor `local`) | uno por vez |
 | Usuario / dominio público | archivos propios | todo, incluida la letra | — |
 
-**Letras con derechos de autor**: el motor no copia letras de ninguna fuente
-sin licencia (LRCLIB, Cifraclub, etc. son aportes de usuarios, no licencias).
-Lo que sí hace: QR a una página con licencia (Musixmatch u oficial) y letra
-completa solo de dominio público o texto que aporte el propio usuario.
+**Letras**: el motor imprime texto completo cuando es de dominio público, lo
+aporta el usuario o una API concede expresamente permiso para reproducirlo.
+No extrae ni copia letras completas desde sitios no licenciados. La URL de
+Musixmatch queda como metadato de procedencia; nunca se imprime un QR, enlace
+ni búsqueda web en las hojas A4 para sustituir la letra.
 
 ## 6. Caché y límites
 
@@ -98,5 +99,6 @@ Sin clave, ese proveedor figura como "no configurado" y el resto sigue.
 - `chordbinder lookup "Tema" ["Artista"]` – versiones + tonalidad/tempo
   contrastados + enlace a la letra, en JSON (lo usa el agente).
 - `chordbinder contrast fuente1.json fuente2.json` – compara acordes.
-- `chordbinder fetch-lyrics` – ahora crea el tema con datos contrastados y el
-  QR a la letra con licencia, sin copiar el texto.
+- `chordbinder prepare` – crea el tema con datos contrastados e incorpora un
+  archivo de letra propio si se proporciona. No agrega QR ni enlaces a las
+  hojas A4 cuando falta texto imprimible.

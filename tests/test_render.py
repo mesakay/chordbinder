@@ -185,7 +185,7 @@ def test_inline_lyrics_take_priority_over_redundant_lyrics_qr(tmp_path):
         assert "example.com/lyrics/amazing-grace" not in text
 
 
-def test_lyrics_url_is_a_qr_fallback_when_sheet_has_no_inline_lyrics(tmp_path):
+def test_lyrics_url_is_never_rendered_as_a_qr_fallback(tmp_path):
     song = {
         "title": "Instrumental", "artist": "Guitarist",
         "lyrics_url": "https://example.com/lyrics/instrumental",
@@ -195,7 +195,8 @@ def test_lyrics_url_is_a_qr_fallback_when_sheet_has_no_inline_lyrics(tmp_path):
     assert not rep.warnings
     with pdfplumber.open(out) as pdf:
         text = pdf.pages[0].extract_text()
-        assert "example.com/lyrics/instrumental" in text
+        assert "example.com/lyrics/instrumental" not in text
+        assert "Escaneá" not in text
         assert len(pdf.pages) == 2
 
 

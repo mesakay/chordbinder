@@ -229,28 +229,6 @@ def meta_rows(song: Song) -> list[tuple[str, str]]:
     return rows
 
 
-QR_SIZE = 56
-
-
-def lyrics_qr(c, url: str, L: dict, y: float) -> float:
-    """QR code to a licensed lyrics page, so the player can sing from the phone."""
-    from reportlab.graphics import renderPDF
-    from reportlab.graphics.barcode.qr import QrCodeWidget
-    from reportlab.graphics.shapes import Drawing
-
-    w = QrCodeWidget(url, barLevel="M")
-    x0, y0, x1, y1 = w.getBounds()
-    d = Drawing(QR_SIZE, QR_SIZE, transform=[QR_SIZE / (x1 - x0), 0, 0, QR_SIZE / (y1 - y0), 0, 0])
-    d.add(w)
-    top = y + 8
-    renderPDF.draw(d, c, M, top - QR_SIZE)
-    tx = M + QR_SIZE + 8
-    F.draw(c, tx, top - 16, L.get("lyrics_scan", L["lyrics_link"]), "Sans-B", 9)
-    for i, ln in enumerate(wrap(url, "Sans-I", 7.5, W - M - tx)[:2]):
-        F.draw(c, tx, top - 28 - i * 9, ln, "Sans-I", 7.5)
-    return top - QR_SIZE - 6
-
-
 def header(c, song: Song, page_no: str | None = None):
     s, L = song.s, song.L
     y = H - M
@@ -300,15 +278,9 @@ def header(c, song: Song, page_no: str | None = None):
             col = 0
     if col:
         y -= 12
-    # Printed lyrics are the primary sing-along view. Keep the QR only as a
-    # fallback for chord-only sheets; showing it above inline lyrics wastes
-    # valuable room on the first A4 page.
-    has_inline_lyrics = any(
-        ln.get("lyric") is not None or "chordpro" in ln
-        for sec in iter_sections(song.s) for ln in sec["lines"]
-    )
-    if s.get("lyrics_url") and not has_inline_lyrics:
-        y = lyrics_qr(c, s["lyrics_url"], L, y)
+    # ChordBinder never substitutes a QR or web link for the requested lyrics.
+    # When printable lyric text exists it is rendered inline with the chords;
+    # otherwise page 1 remains a clean chord sheet.
     y -= 3
     r = s.get("strum")
     if r:

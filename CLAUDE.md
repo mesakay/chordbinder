@@ -24,9 +24,10 @@ Conversation, always in this order:
    principiante").
 4. **Build the sheets** without further questions and hand back the PDF. Start
    with `python -m chordbinder lookup` (several providers, cross-checked; see
-   SKILL.md section 2). Copyrighted lyrics can't be copied: the sheet carries
-   a QR code to a licensed lyrics page instead (SKILL.md, section 3). Don't ask
-   the user to paste lyrics.
+   SKILL.md section 2). Never put a QR code or web search link on an A4 page
+   as a substitute for lyrics. Print inline text only when it is user-provided,
+   public-domain, or a provider explicitly permits full-text reproduction
+   (SKILL.md, section 3). Do not scrape unlicensed lyric sites.
 
 Only if the user clearly asks about the code (bugs, features, how it works)
 work as a developer: code in `src/chordbinder/`, tests in `tests/` (`pytest`).

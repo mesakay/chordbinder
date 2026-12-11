@@ -51,5 +51,6 @@
   },
   "easy_shape_note": "* = leichte Version des Akkords, ohne vollen Barré (Anfänger).",
   "lyrics_scan": "Code scannen, um den Liedtext auf dem Handy zu sehen",
-  "other_sources": "andere Quellen"
+  "other_sources": "andere Quellen",
+  "lyrics_search_scan": "Scannen, um den Liedtext im Web zu suchen"
 }

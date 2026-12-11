@@ -19,3 +19,8 @@ def test_user_lyrics_file_is_found(tmp_path):
 
 def test_no_web_lyrics_import_left():
     assert not hasattr(L, "get_lyrics")
+
+
+def test_google_search_fallback_helper_is_removed():
+    # A search result URL must never be used as a fake lyrics substitute in the PDF.
+    assert not hasattr(L, "lyrics_search_url")
