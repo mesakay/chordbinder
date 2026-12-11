@@ -51,3 +51,4 @@ def test_claude_md_defines_the_three_question_flow():
     assert "Qué tema querés tocar hoy" in text
     assert "Pick the version" in text and "Pick the level" in text
     assert "SKILL.md" in text
+    assert "Offer the lyrics" in text and "sin letra" in text

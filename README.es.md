@@ -27,6 +27,8 @@ podés decirlo todo junto: `Wonderwall Oasis principiante`. En principiante van 
 versiones fáciles, capo si ayuda y solo el riff principal; en avanzado, las
 posiciones originales y la tablatura completa, con el solo.
 
+Por último, si querés cantar, te pide que pegues la letra (copiada de cualquier página de letras) y te pone cada acorde sobre la sílaba donde cambia. Esa letra queda solo en tu copia (`my-songbook/lyrics/`).
+
 Después de esas preguntas no te pregunta nada más: lo demás (capo,
 adaptaciones) lo decide y te lo cuenta al final.
 

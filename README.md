@@ -33,6 +33,8 @@ You can also say it all at once: `Wonderwall Oasis beginner`. Beginners get open
 it helps and only the main riff; advanced players get the original voicings
 and the full tabs, solo included.
 
+Finally, if you want to sing along, it asks you to paste the lyrics (copied from any lyrics page) and places each chord over the syllable where it changes. The lyrics stay only in your copy (`my-songbook/lyrics/`).
+
 After those questions it asks nothing else: the rest (capo, adaptations)
 it decides and tells you at the end.
 
