@@ -33,7 +33,7 @@ You can also say it all at once: `Wonderwall Oasis beginner`. Beginners get open
 it helps and only the main riff; advanced players get the original voicings
 and the full tabs, solo included.
 
-Finally, if you want to sing along, it asks you to paste the lyrics (copied from any lyrics page) and places each chord over the syllable where it changes. The lyrics stay only in your copy (`my-songbook/lyrics/`).
+To sing along, the sheet has a QR code that opens the lyrics on a licensed page: read them on your phone while you play from the paper.
 
 After those questions it asks nothing else: the rest (capo, adaptations)
 it decides and tells you at the end.
@@ -69,7 +69,7 @@ uploaded (it is in `.gitignore`). To save the PDFs somewhere else, create
 ## About lyrics
 
 Song lyrics are copyrighted, so neither the agent nor this repository copies
-them. Each line shows its chords with structural cues (repeats, bars, "tab, page 2"), plus a link to a
+them. Each line shows its chords with structural cues (repeats, bars, "tab, page 2"), plus a QR code to a
 licensed lyrics page. If you have the lyrics yourself, put them in
 `my-songbook/lyrics/Artist - Title.txt` and the agent will place the chords
 over the right syllables in your private copy. Public-domain songs (see

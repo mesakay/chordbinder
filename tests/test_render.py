@@ -162,3 +162,25 @@ def test_level_is_shown_and_changes_diagrams(level, label, tmp_path):
         p1, p2 = pdf.pages[0].extract_text(), pdf.pages[1].extract_text()
     assert "Nivel: " + label in p1
     assert ("versión fácil" in p2) == (level == "beginner")
+
+
+def test_lyrics_url_is_printed_as_a_qr_code(tmp_path):
+    import json
+    from pathlib import Path
+
+    import pdfplumber
+
+    from chordbinder.render import render
+
+    root = Path(__file__).resolve().parents[1]
+    song = json.loads((root / "examples" / "amazing-grace.json").read_text(encoding="utf-8"))
+    song["lyrics_url"] = "https://example.com/lyrics/amazing-grace"
+    out = tmp_path / "qr.pdf"
+    rep = render(song, str(out))
+    assert not rep.warnings
+    with pdfplumber.open(out) as pdf:
+        page = pdf.pages[0]
+        text = page.extract_text()
+        assert "example.com/lyrics/amazing-grace" in text
+        # The QR code is drawn as many small filled squares.
+        assert len(page.rects) > 100

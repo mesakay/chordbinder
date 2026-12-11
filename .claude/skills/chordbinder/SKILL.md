@@ -29,7 +29,7 @@ finished PDF, not a conversation.
   `en.json` to `<code>.json`, translate the values, and continue. Mention at
   the end that it could be contributed upstream.
 
-## 1. The conversation (a few short questions, then work alone)
+## 1. The conversation (three short questions, then work alone)
 
 1. **Song.** If the user has not named a song yet, ask only "What song do
    you want to play today?" in their language and way of speaking ("¿Qué tema querés tocar hoy?" in
@@ -47,16 +47,6 @@ finished PDF, not a conversation.
    numbered list), unless the request already says it ("Wonderwall
    principiante", "advanced") or `my-songbook/config.json` has a `level` and
    the user did not ask for another one.
-
-4. **Lyrics (to sing along).** Unless the song is public domain or
-   `my-songbook/lyrics/<Artist> - <Title>.txt` already exists, say in one
-   short message: "If you want the lyrics with the chords on top, paste them
-   here (copy them from any lyrics page). If not, write 'no lyrics'." (in
-   their language). Skip this if `my-songbook/config.json` has
-   `"ask_lyrics": false`. When they paste text, save it as-is to that file
-   (it stays private, never committed) and use it in section 3. You must not
-   look up, type or complete the lyrics yourself; work only with what they
-   pasted.
 
 After that, **do not ask anything else**: decide versions within the chosen
 recording (studio unless they chose live/acoustic), capo, adaptations and
@@ -109,12 +99,14 @@ song).
 - Cues are structural, never lyric text: repeats and bar counts
   (`"(x2)"`, `"2 bars each"`, `"instrumental"`, `"tab, page 2"`).
   The section label already tells the player where they are.
-- `lyrics_url`: only a page you actually opened that shows the lyrics from a
-  licensed provider (the artist's official site, or a lyrics service with a
-  licence, e.g. Musixmatch). If you can't verify one, leave it out; never
-  guess a URL.
-- Full lyrics only if the user gave the text (pasted in the chat, step 4 of
-  section 1, or saved in `my-songbook/lyrics/<Artist> - <Title>.txt`). Then
+- `lyrics_url`: **always try to add one.** The PDF prints it as a QR code so
+  the player can sing from their phone while reading the chords on paper.
+  Use only a page you actually opened that shows the lyrics from a licensed
+  provider (the artist's official site, or a lyrics service with a licence,
+  e.g. Musixmatch), in the user's language when it exists. If you can't
+  verify one, leave it out; never guess a URL.
+- Do not ask the user for the lyrics. Full lyrics only if the user gives the
+  text on their own (pasted in the chat, or saved in `my-songbook/lyrics/<Artist> - <Title>.txt`). Then
   write every line of it as a `chordpro` line (`"A[G]mazing grace"`), putting
   each chord right before the syllable where it changes, following your
   verified chord sources. Keep the user's text exactly as given (do not fix,
