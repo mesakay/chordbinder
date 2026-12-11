@@ -33,9 +33,54 @@ def test_versions_list_original_and_covers_without_live_or_compilations(tmp_path
     assert not any("live" in v["disambiguation"] for v in vs)
     assert not any(v["title"] == "Wonderwall Remix" for v in vs)
     oasis = next(v for v in vs if v["artist"] == "Oasis")
-    assert oasis["album"] == "(What's the Story) Morning Glory?"
+    assert oasis["album"] == "(What's the Story) Morning Glory?" and oasis["year"] == "1995"
+    assert oasis["earliest"] is True and oasis["kind"] == "studio"
+    assert vs[0]["artist"] == "Oasis"                       # most released first, not a tiny cover
+    assert [v["artist"] for v in vs].index("Ryan Adams") < [v["artist"] for v in vs].index("Allred")
+    assert len([v for v in vs if v["artist"] == "Oasis"]) == 1   # sound check, live, single merged
     report = eng.lookup(Query("Wonderwall"))
     assert report["needs_choice"] is True
+
+
+def test_original_recording_wins_over_promo_live_and_compilation(tmp_path):
+    eng, _, _ = engine(tmp_path, FakeWeb(wonderwall_routes()))
+    md = eng.lookup(Query("Wonderwall", "Oasis"))["metadata"]
+    assert md["year"]["value"] == "1995"
+    assert md["album"]["value"] == "(What's the Story) Morning Glory?"
+    assert md["duration"]["status"] == "verified"
+
+
+def test_live_only_recording_is_not_listed(tmp_path):
+    mb = {"recordings": [
+        {"id": "a", "score": 100, "title": "Like a Stone", "length": 300000, "first-release-date": "2005-01-01",
+         "artist-credit": [{"name": "Audioslave"}],
+         "releases": [{"title": "AOL Sessions", "date": "2005", "status": "Official",
+                       "release-group": {"primary-type": "EP", "secondary-types": ["Live"]}}]},
+        {"id": "b", "score": 99, "title": "Like a Stone", "length": 294000, "first-release-date": "2002-11-18",
+         "artist-credit": [{"name": "Audioslave"}],
+         "releases": [{"title": "Audioslave", "date": "2002-11-18", "status": "Official",
+                       "release-group": {"primary-type": "Album"}}]}]}
+    eng, _, _ = engine(tmp_path, FakeWeb({"musicbrainz.org": mb}))
+    vs = eng.versions(Query("Like a Stone", "Audioslave"))
+    assert [(v["album"], v["year"]) for v in vs] == [("Audioslave", "2002")]
+
+
+def test_lookup_exit_codes(tmp_path, monkeypatch, capsys):
+    from fake_http import fake_engine_http
+    from chordbinder import cli
+    monkeypatch.chdir(tmp_path)
+    fake_engine_http(monkeypatch)
+    assert cli.main(["lookup", "Wonderwall", "Oasis"]) == 0
+    capsys.readouterr()
+    routes = wonderwall_routes()
+    routes["musicbrainz.org"] = 503
+    fake_engine_http(monkeypatch, routes)
+    assert cli.main(["lookup", "Wonderwall", "--no-cache"]) == 2      # nothing at all: versions failed
+    out = json.loads(capsys.readouterr().out)
+    assert out["needs_choice"] is False and out["errors"] == ["musicbrainz: HTTP 503"]
+    assert cli.main(["lookup", "Wonderwall", "Oasis", "--no-cache"]) == 1  # partial answer
+    capsys.readouterr()
+    assert cli.main(["lookup", "Yesterday", "The Beatles", "--offline", "--providers", "musicbrainz"]) == 2
 
 
 # ----------------------------------------------------------------- metadata
@@ -45,7 +90,7 @@ def test_lookup_cross_checks_and_keeps_sources(tmp_path):
     md = r["metadata"]
     assert md["duration"]["status"] == "verified"           # MB 259, LRCLIB 258, MXM 258
     assert set(md["duration"]["agree"]) >= {"musicbrainz", "lrclib", "musixmatch"}
-    assert md["album"]["status"] == "verified"
+    assert md["album"]["status"] == "verified"                 # MusicBrainz + Musixmatch
     assert md["key"]["value"] == "F#m" and md["key"]["status"] == "unverified"   # one source only
     assert md["tempo"]["value"] == 87
     assert r["lyrics_link"] == {"url": "https://www.musixmatch.com/lyrics/Oasis/Wonderwall",

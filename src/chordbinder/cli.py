@@ -116,6 +116,10 @@ def _query(args):
                  album=getattr(args, "album", None) or "", duration=getattr(args, "duration", None))
 
 
+def _ready(eng, name) -> bool:
+    return any(p.name == name and p.available() is None for p in eng.providers)
+
+
 def cmd_providers(args):
     from . import providers as PV
     eng = _engine(args)
@@ -127,7 +131,11 @@ def cmd_lookup(args):
     """Versions, cross-checked key/tempo/duration, chords and the licensed lyrics link."""
     report = _engine(args).lookup(_query(args))
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 0
+    # 0 = every provider answered; 1 = some failed (partial answer); 2 = nothing found
+    found = report.get("versions") or any(report.get(k) for k in ("metadata", "lyrics_link"))
+    if not found:
+        return 2
+    return 1 if report["errors"] else 0
 
 
 def cmd_contrast(args):
@@ -216,13 +224,23 @@ def cmd_fetch_lyrics(args):
         print(json.dumps({"ok": False, "error": "El tema generado no pasó la validación.", "details": errs}, ensure_ascii=False))
         return 2
     lib.save(song, out)
+    warnings = []
+    if not (song.get("lyrics_url") or own):
+        warnings.append("Sin página de letra con licencia: la hoja sale sin QR de letra"
+                        + (" (falta CHORDBINDER_MUSIXMATCH_KEY)." if not _ready(eng, "musixmatch") else "."))
+    if not song.get("key") or not song.get("tempo"):
+        warnings.append("Sin tonalidad/tempo de los proveedores"
+                        + (" (falta CHORDBINDER_GETSONGBPM_KEY)" if not _ready(eng, "getsongbpm") else "")
+                        + ": tomalos de las fuentes de acordes.")
+    if report.get("chords", {}).get("status") != "verified":
+        warnings.append("Acordes todavía sin contrastar: guardá al menos dos fuentes en my-songbook/sources/ "
+                        "y completá las secciones antes de imprimir.")
     print(json.dumps({
         "ok": True, "file": str(out), "key": song.get("key"), "tempo": song.get("tempo"),
         "album": song.get("album"), "lyrics_url": song.get("lyrics_url"),
         "lyrics_lines": sum(len(x["lines"]) for x in song["sections"]) if own else 0,
         "chords": report.get("chords", {}).get("status"), "notes": notes, "instrumental": instrumental,
-        "warnings": ([] if song.get("lyrics_url") or own else
-                     ["Sin página de letra con licencia: la hoja sale sin QR de letra."]),
+        "warnings": warnings, "errors": report.get("errors", []),
         "attempts": report.get("attempts", []),
         "message": "Tema creado. Falta contrastar y ubicar acordes, y añadir riffs/tablaturas verificables."
     }, ensure_ascii=False))

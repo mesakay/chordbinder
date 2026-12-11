@@ -219,3 +219,10 @@ def test_two_page_song_places_lyrics_on_page_one_and_tabs_on_page_two(tmp_path):
     assert "example.com/lyrics" not in first
     assert "Riff principal" in second and "e|--3--5--|" in second
     assert "acordes y tablatura" in second
+
+
+def test_empty_sheet_is_reported(tmp_path):
+    song = {"title": "Vacía", "artist": "Nadie",
+            "sections": [{"type": "intro", "lines": [{"chords": "", "cue": ""}]}]}
+    out, rep = build(song, tmp_path)
+    assert any("no chords" in w for w in rep.warnings)

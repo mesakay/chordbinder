@@ -45,6 +45,9 @@ class Version:
     provider: str = ""
     url: str = ""
     score: float = 0.0
+    kind: str = ""               # "studio", "compilation", "unknown"
+    releases: int = 0            # how many releases carry it (a popularity hint)
+    earliest: bool = False       # the first recording of this title in the list
 
 
 @dataclass(frozen=True)

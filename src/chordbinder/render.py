@@ -652,6 +652,10 @@ def draw_song(c, s: dict, lang=None, notation=None, first_page_no=None) -> Repor
     c.showPage()
     if rep.missing_shapes:
         rep.warnings.append("chords without a diagram (add them to chord_shapes): " + ", ".join(rep.missing_shapes))
+    has_chords = bool(all_chords(s)) or any(
+        "[" in (ln.get("chordpro") or "") for sec in iter_sections(s) for ln in sec["lines"])
+    if not has_chords:
+        rep.warnings.append("page 1 has no chords: the sheet is empty (add verified chords before printing)")
     return rep
 
 

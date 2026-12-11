@@ -75,7 +75,7 @@ class Engine:
         report: dict = {"query": asdict(q)}
         if with_versions:
             report["versions"] = self.versions(q)
-            if not q.artist and report["versions"]:
+            if not q.artist:
                 artists = {norm(v["artist"]) for v in report["versions"]}
                 report["needs_choice"] = len(artists) > 1
         if q.artist:
@@ -97,6 +97,7 @@ class Engine:
                                      if p.terms.attribution and any(a["provider"] == p.name and a["result"] == "ok"
                                                                     for a in self.attempts)]
         report["attempts"] = self.attempts
+        report["errors"] = [a["reason"] for a in self.attempts if a["result"] == "error"]
         return report
 
 

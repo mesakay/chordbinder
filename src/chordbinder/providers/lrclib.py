@@ -1,4 +1,4 @@
-"""LRCLIB: duration, album and whether a recording is instrumental.
+"""LRCLIB: duration and whether a recording is instrumental.
 
 LRCLIB's lyrics are contributed by users and carry no licence from the
 rights holders, so ChordBinder drops the lyric text before anything is
@@ -28,7 +28,7 @@ class LRCLib(Provider):
     name = "lrclib"
     kinds = frozenset({"metadata"})
     terms = Terms(access="api", terms_url="https://lrclib.net/docs", rate_limit_s=0.5,
-                  note="Solo duración, álbum e instrumental: las letras de LRCLIB no tienen licencia y no se guardan.")
+                  note="Solo duración e instrumental: las letras de LRCLIB no tienen licencia y no se guardan.")
 
     def metadata(self, q: Query) -> list[Evidence]:
         if not q.artist:
@@ -50,8 +50,8 @@ class LRCLib(Provider):
         out = []
         if best.get("duration"):
             out.append(Evidence("duration", round(best["duration"]), self.name, page))
-        if best.get("albumName"):
-            out.append(Evidence("album", best["albumName"], self.name, page))
+        # LRCLIB's album is often a compilation or a reissue: not used to
+        # cross-check the album of the original recording.
         if best.get("instrumental"):
             out.append(Evidence("instrumental", True, self.name, page))
         return out
