@@ -2,7 +2,7 @@
 chcp 65001 >nul
 title ChordBinder
 cd /d "%~dp0"
-set "MARK=.venv\installed-0.3.5"
+set "MARK=.venv\installed-2.0.0"
 if exist "%MARK%" goto run
 echo Preparando ChordBinder por primera vez (tarda un par de minutos)...
 where py >nul 2>nul && (set "PY=py") || (set "PY=python")

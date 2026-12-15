@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0 — 2026-12-15
+
+- Nueva línea principal del repositorio: la app web en Chrome (antes publicada como 0.3.5) reemplaza a la
+  versión 1.2.3 basada solo en el skill de Claude Code. Se renumera a 2.0.0 para que la versión no baje.
+- Mismo contenido que 0.3.5 (abajo).
+
 ## 0.3.5 — 2026-12-15
 
 - La hoja trae solo letra y acordes: ya no se imprimen rótulos «Estrofa 1 … Estrofa 48» ni «Estribillo»,

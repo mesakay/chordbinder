@@ -1,7 +1,7 @@
 #!/bin/bash
 # ChordBinder: doble clic en macOS (o `./iniciar.command` en Linux).
 cd "$(dirname "$0")" || exit 1
-MARK=".venv/installed-0.3.5"
+MARK=".venv/installed-2.0.0"
 if [ ! -f "$MARK" ]; then
   echo "Preparando ChordBinder por primera vez (tarda un par de minutos)..."
   PY=$(command -v python3 || command -v python)

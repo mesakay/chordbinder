@@ -5,7 +5,13 @@ chords and tabs, and prints clean two-page PDFs.*
 
 **[Español](#español) · [English](#english)**
 
-Autor / author: Maximiliano del Cerro · Licencia / license: MIT
+Autor / author: Maximiliano del Cerro · Licencia / license: MIT · **Gratis y de código abierto / free and open source**
+
+**[⬇ Descargar / Download (ZIP)](https://github.com/mesakay/chordbinder/archive/refs/heads/main.zip)** · doble clic en `iniciar.bat` (Windows) o `iniciar.command` (Mac/Linux) / double-click `iniciar.bat` or `iniciar.command`.
+
+> ChordBinder busca acordes y letras en sitios públicos en el momento, para tu estudio personal. No incluye ni
+> distribuye letras: son de sus autores. / ChordBinder fetches chords and lyrics from public sites at run time, for
+> personal study. It ships no lyrics; they belong to their authors.
 
 ---
 
@@ -61,7 +67,7 @@ fuentes DejaVu o Noto (si no, se usa Helvetica).
 ![Buscador](docs/app-buscador.png)
 
 1. Instalá Python 3.10 o más nuevo (en Windows, tildá «Add Python to PATH»).
-2. Bajá el repositorio (botón **Code → Download ZIP** en GitHub) y descomprimilo.
+2. [Bajá el ZIP](https://github.com/mesakay/chordbinder/archive/refs/heads/main.zip) (o **Code → Download ZIP** en GitHub) y descomprimilo.
 3. Doble clic en **`iniciar.bat`** (Windows) o **`iniciar.command`** (Mac/Linux). La primera vez instala
    todo solo, después abre Chrome en `http://localhost:8765`.
 
