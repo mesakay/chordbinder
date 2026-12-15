@@ -1,20 +1,14 @@
 {
   "permissions": {
     "allow": [
-      "WebSearch",
-      "WebFetch",
+      "Bash(chordbinder:*)",
       "Bash(python -m chordbinder:*)",
       "Bash(python3 -m chordbinder:*)",
       "Bash(py -m chordbinder:*)",
-      "Bash(chordbinder:*)",
-      "Bash(python -m pip install -e .:*)",
-      "Bash(py -m pip install -e .:*)",
-      "Bash(pip install -e .:*)",
-      "Read(./**)",
-      "Edit(./my-songbook/**)"
-    ],
-    "deny": [
-      "Bash(git push:*)"
+      "Bash(python .claude/skills/chordbinder/scripts/ensure_chordbinder.py:*)",
+      "Bash(python3 .claude/skills/chordbinder/scripts/ensure_chordbinder.py:*)",
+      "WebSearch",
+      "WebFetch"
     ]
   }
 }

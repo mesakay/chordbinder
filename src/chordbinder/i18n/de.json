@@ -1,0 +1,65 @@
+{
+ "sections": {
+  "intro": "Intro",
+  "verse": "Strophe",
+  "prechorus": "Pre-Refrain",
+  "chorus": "Refrain",
+  "bridge": "Bridge",
+  "solo": "Solo",
+  "interlude": "Zwischenspiel",
+  "outro": "Schluss",
+  "other": ""
+ },
+ "levels": {
+  "beginner": "Anfänger",
+  "intermediate": "Mittelstufe",
+  "advanced": "Fortgeschritten"
+ },
+ "notations": {
+  "C": "C (C D E…)",
+  "Do": "Do (Do Re Mi…)",
+  "H": "H (deutsch)"
+ },
+ "key": "Tonart",
+ "tempo": "Tempo",
+ "time": "Takt",
+ "notation": "Notation",
+ "level": "Niveau",
+ "capo": "Kapodaster",
+ "capo_fret": "Bund {n}",
+ "page2_title": "{title} — Griffe und Riffs",
+ "chords_title": "Akkorde",
+ "tabs_title": "Riffs und Tabulatur",
+ "no_tabs": "No verified tablature was found for this song and level. Play the chord progression from page 1.",
+ "notes_title": "Hinweise",
+ "sources_title": "Quellen",
+ "strum_title": "Anschlag",
+ "strum": {
+  "beginner": "↓  ↓  ↓  ↓  (one down-strum per beat)",
+  "intermediate": "↓  ↓↑  ↑↓↑  (D DU UDU)",
+  "advanced": "Follow the recording: accents, palm mute and syncopation"
+ },
+ "simplified_shape": "* simplified shape (no barre)",
+ "notes": {
+  "simplified": "Chords simplified for this level: {0}",
+  "capo": "Capo on fret {0}: chord shapes are written relative to the capo",
+  "transposed_source": "{0} was in {1}; transposed to {2} to compare",
+  "key_vote": "Key {0} agreed by {1} of {2} sources",
+  "key_conflict": "Sources disagree on the key ({0}); using {1}",
+  "chord_only_in": "Chord {0} appears only in {1}",
+  "chord_disputed": "Sources differ at {0}: {1}",
+  "lyrics_incomplete": "Lyrics from {0} looked incomplete; {1} has more lines",
+  "lyrics_from": "Lyrics checked against {0} ({1}% match)",
+  "single_source": "Only one source with chords ({0}); not cross-checked",
+  "tabs_from": "Riff tablature taken from {0}",
+  "tabs_dropped": "{0} more riff(s) omitted to keep the sheet to two pages",
+  "folded": "Repeated sections are printed once and referenced by name",
+  "truncated": "Some lines were omitted to keep page 1 to one page",
+  "tab_simplified": "Riff simplified: techniques removed, notes kept",
+  "repeat_chords": "Repeated parts without chords in the source use the chords of their first appearance ({0})",
+  "regrouped": "Strophen wurden neu gebildet: die Quelle trennte jede Zeile ({0} Refrains erkannt)",
+  "repeat_lines": "Wiederholte Zeilen ohne Akkorde erhalten die Akkorde ihres ersten Auftretens ({0})"
+ },
+ "repeat_ref": "(wiederholen: {label})",
+ "page": "Seite {n}/2"
+}

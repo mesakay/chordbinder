@@ -1,26 +1,48 @@
+"""Shared fixtures. Every song text here is either public domain or written
+for these tests; no copyrighted lyrics or tabs are included."""
+from __future__ import annotations
+
 import json
 from pathlib import Path
 
-import sys
-
+import httpx
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-EXAMPLES = ROOT / "examples"
+from chordbinder.sources.base import HttpClient
+
+ROOT = Path(__file__).resolve().parent.parent
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 @pytest.fixture
-def example():
-    def load(name):
-        return json.loads((EXAMPLES / f"{name}.json").read_text(encoding="utf-8"))
-    return load
+def examples() -> Path:
+    return ROOT / "examples"
 
 
-def long_song(n_sections=12, lines=8):
-    """Synthetic song (no real lyrics) to stress the one-page rule."""
-    secs = []
-    for i in range(n_sections):
-        secs.append({"section": f"Part {i + 1}", "lines": [
-            {"chords": "Am      F       C       G", "cue": f"line {j + 1}…"} for j in range(lines)]})
-    return {"title": "Stress test", "artist": "Nobody", "lang": "en", "key": "Am", "sections": secs}
-sys.path.insert(0, str(Path(__file__).parent))
+@pytest.fixture
+def fixtures() -> Path:
+    return FIXTURES
+
+
+def mock_http(routes: dict[str, tuple[int, str | dict]], *, robots: str = "") -> HttpClient:
+    """HttpClient whose requests are answered from ``routes`` (url prefix ->
+    (status, body)). Unknown URLs get 404."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if url.endswith("/robots.txt"):
+            return httpx.Response(200 if robots else 404, text=robots)
+        for prefix, (status, body) in routes.items():
+            if url.startswith(prefix):
+                if isinstance(body, (dict, list)):
+                    return httpx.Response(status, text=json.dumps(body),
+                                          headers={"content-type": "application/json"})
+                return httpx.Response(status, text=body)
+        return httpx.Response(404, text="not found")
+
+    return HttpClient(transport=httpx.MockTransport(handler), min_interval=0, retries=1)
+
+
+@pytest.fixture
+def make_http():
+    return mock_http

@@ -1,11 +1,11 @@
-# Your personal songbook: songs, lyrics you pasted, PDFs. Never published.
-my-songbook/
-!my-songbook/.gitkeep
-*.pdf
 __pycache__/
 *.egg-info/
 .pytest_cache/
-.venv/
+.ruff_cache/
 build/
 dist/
-.claude/settings.local.json
+.venv/
+# Personal output: never commit generated songbooks
+songbook/
+*.pdf
+!examples/*.pdf
