@@ -1,0 +1,68 @@
+{
+ "sections": {
+  "intro": "Intro",
+  "verse": "Estrofa",
+  "prechorus": "Pre-estribillo",
+  "chorus": "Estribillo",
+  "bridge": "Puente",
+  "solo": "Solo",
+  "interlude": "Interludio",
+  "outro": "Final",
+  "other": ""
+ },
+ "levels": {
+  "beginner": "Principiante",
+  "intermediate": "Intermedio",
+  "advanced": "Avanzado"
+ },
+ "notations": {
+  "C": "C (C D E…)",
+  "Do": "Do (Do Re Mi…)",
+  "H": "H (alemana)"
+ },
+ "key": "Tonalidad",
+ "tempo": "Tempo",
+ "time": "Compás",
+ "notation": "Notación",
+ "level": "Nivel",
+ "capo": "Cejilla",
+ "capo_fret": "traste {n}",
+ "page2_title": "{title} — acordes y riffs",
+ "chords_title": "Acordes",
+ "tabs_title": "Riffs y tablatura",
+ "no_tabs": "No se encontró una tablatura verificada para este tema y nivel. Tocá la progresión de acordes de la página 1.",
+ "notes_title": "Notas",
+ "sources_title": "Fuentes",
+ "strum_title": "Rasgueo",
+ "strum": {
+  "beginner": "↓  ↓  ↓  ↓  (un rasgueo hacia abajo por tiempo)",
+  "intermediate": "↓  ↓↑  ↑↓↑  (B BA ABA)",
+  "advanced": "Seguí la grabación: acentos, palm mute y síncopas"
+ },
+ "simplified_shape": "* forma simplificada (sin cejilla)",
+ "notes": {
+  "simplified": "Acordes simplificados para este nivel: {0}",
+  "capo": "Cejilla en el traste {0}: las posiciones de acordes son relativas a la cejilla",
+  "transposed_source": "{0} estaba en {1}; se transportó a {2} para comparar",
+  "key_vote": "Tonalidad {0} confirmada por {1} de {2} fuentes",
+  "key_conflict": "Las fuentes no coinciden en la tonalidad ({0}); se usa {1}",
+  "chord_only_in": "El acorde {0} aparece solo en {1}",
+  "chord_disputed": "Las fuentes difieren en {0}: {1}",
+  "lyrics_incomplete": "La letra de {0} parecía incompleta; {1} tiene más versos",
+  "lyrics_from": "Letra contrastada con {0} ({1}% de coincidencia)",
+  "single_source": "Una sola fuente con acordes ({0}); sin contrastar",
+  "tabs_from": "Tablatura del riff tomada de {0}",
+  "tabs_dropped": "Se omitieron {0} riff(s) más para respetar las dos páginas",
+  "folded": "Las secciones repetidas se imprimen una vez y se nombran",
+  "truncated": "Se omitieron algunos versos para que la página 1 entre en una hoja",
+  "tab_simplified": "Riff simplificado: sin técnicas, solo las notas",
+  "transposed": "Transportado de {0} a {1}",
+  "tabs_not_transposed": "Las tablaturas no se transportan: están en la tonalidad original",
+  "tabs_other_key": "Se omitió la tablatura de {0}: está en {1}, otra tonalidad",
+  "repeat_chords": "Las partes que se repiten sin acordes en la fuente llevan los de su primera aparición ({0})",
+  "regrouped": "Las estrofas se rearmaron: la fuente separaba cada renglón ({0} estribillos detectados)",
+  "repeat_lines": "Los renglones que se repiten sin acordes llevan los de la primera vez ({0})"
+ },
+ "repeat_ref": "(repetir {label})",
+ "page": "Página {n}/2"
+}

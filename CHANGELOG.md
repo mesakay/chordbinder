@@ -1,62 +1,103 @@
 # Changelog
 
-## 1.2.3
-- Added Musixmatch full-lyrics retrieval through the licensed `track.lyrics.get` endpoint after matching the exact recording.
-- Full-text import is disabled by default. It requires explicit confirmation that the account contract permits reproduction, local retention and printing (`musixmatch_print_license_confirmed` or `CHORDBINDER_MUSIXMATCH_PRINT_LICENSE=1`). An API key alone is not a licence.
-- Licensed lyric responses are excluded from the HTTP cache; restricted or visibly truncated responses are not presented as complete lyrics.
-- `prepare` imports eligible text into ChordPro sections for direct printing on A4 page 1; copyright and attribution metadata are retained in the song sources.
-- No Google lookup is used as a lyric source or QR fallback. The PDF never substitutes a QR for the requested lyrics.
-- Added tests for licensed full-text import, cache exclusion and the default-off permission gate.
+## 0.3.5 — 2026-12-15
 
-## 1.2.2
-- Removed QR-code and Google-search fallbacks from both A4 pages. A QR/link is no longer used as a substitute for printed lyrics.
-- `prepare` keeps a licensed lyrics-page URL only as source metadata; it does not place it in the PDF.
-- The first A4 page prints inline lyrics when authorized text is present; otherwise it remains a clean chord sheet and reports that printable lyrics were unavailable.
-- Updated Claude Code instructions and Spanish/English documentation to prevent the QR fallback from being reintroduced.
+- La hoja trae solo letra y acordes: ya no se imprimen rótulos «Estrofa 1 … Estrofa 48» ni «Estribillo»,
+  así entra más canción en la página. Una parte repetida que no entra se indica con sus primeras palabras.
+- Si la fuente separa cada renglón con una línea en blanco, las estrofas se rearman con los cortes de la letra
+  (LRCLIB) o de a cuatro renglones.
+- Un renglón que se repite sin acordes (el estribillo escrito con acordes una sola vez) lleva los acordes de la
+  primera vez.
+- «Creep»: Radiohead primero, aunque esté más allá de los primeros 100 discos con ese nombre.
+- Los créditos genéricos de MusicBrainz («[unknown]», «Various Artists») ya no aparecen como artista.
 
-## 1.2.1 - 2026-12-11
+## 0.3.4 — 2026-12-12
 
-- `prepare` now always gives the player a lyrics destination: an authorized
-  provider page when one is found, otherwise a multilingual Google search QR.
-- Full lyric printing remains available for public-domain, user-supplied, or
-  explicitly licensed full-text content; no unlicensed lyrics are scraped.
-- The A4 renderer keeps inline lyrics on page 1 and suppresses a redundant QR.
+- Pantalla de entrada: el logo (la púa) entra girando, las cuerdas vibran y se llena una barra de carga.
+- Después, elección de idioma (es, en, pt, fr, it, de) con opción de recordarlo. Toda la interfaz está
+  traducida y el idioma también se usa para las hojas y la notación por defecto (Do, C o H).
+- Botón de idioma en la barra de arriba para cambiarlo en cualquier momento.
+- Filtros más universales: décadas desde 1920, 30 géneros de todo el mundo (los más comunes a la vista,
+  el resto con «+18»), «Otro género» libre, países rápidos según el idioma y «Otro país» con todos.
+- Si el programa está cerrado, la app lo dice («ChordBinder está cerrado: abrí iniciar.bat») en vez de culpar a internet.
+- La búsqueda aguanta que MusicBrainz tarde: si una consulta se cae se sigue con las demás, reintenta sola una vez y, si igual falla, lo dice claro. Las búsquedas viejas ya no pisan a la última (al tocar filtros rápido).
+- Búsquedas más rápidas: las respuestas de MusicBrainz y ListenBrainz se guardan dos semanas en disco
+  (`~/.chordbinder/cache`, solo datos de temas, nunca letras ni acordes), así una búsqueda repetida sale al
+  instante aunque se haya cerrado el programa. Mientras espera, la app avisa que la primera vez puede tardar.
+- Mejor orden: con década se buscan primero artistas activos en esa época; los géneros regionales
+  (folklore, tango, bossa nova, fado…) sin país se buscan donde viven; cada artista entra por turno
+  (los dúos cuentan para quien los encontró); sin datos de popularidad no se adivina "el original".
+- Buscar un título trae también a quien lo publicó como single o disco («Creep»: Radiohead primero), y con década se
+  sigue preguntando artista por artista hasta juntar 10 con temas de esa época.
+- `tools/stress_search.py`: prueba de estrés con ~40 combinaciones de filtros contra MusicBrainz.
+- Nada se sale de la pantalla: los filtros bajan de renglón en vez de desplazarse de costado, y la barra
+  de arriba, el buscador y la ficha del tema se acomodan al ancho (probado de 320 a 1280 px).
 
-## 1.2.0
+## 0.3.3 — 2026-12-12
 
-- Multi-provider engine (`src/chordbinder/providers/`, design in
-  `docs/proveedores.md`): MusicBrainz (recordings, year, album, length),
-  GetSongBPM (key, tempo, time signature), LRCLIB (length, album,
-  instrumental), Musixmatch (licensed lyrics link) and local sources saved by
-  the agent (chords/tabs read on chord sites). Fallback when a provider fails
-  or has no key, cross-checking (a value is verified when two providers
-  agree; disagreements are reported), chord-chart comparison across capo,
-  key and spelling, on-disk cache, per-host rate limits and retries.
-- New commands: `providers`, `lookup`, `contrast`, `prepare` (`fetch-lyrics`
-  is now an alias).
-- `fetch-lyrics` no longer imports lyric text from LRCLIB: LRCLIB's lyrics are
-  user-contributed without a licence, so only its metadata is used and the
-  text is dropped before caching. Copyrighted songs get a QR to a licensed
-  lyrics page; full lyrics only from the user's own text or public domain.
+- Si queda abierta una ChordBinder vieja, la nueva ya no comparte el puerto con ella (en Windows el navegador
+  seguía hablando con la vieja): avisa y se abre en otro puerto; si es la misma versión, solo abre el navegador.
+- La versión se ve al lado del nombre, arriba a la izquierda.
+- "Carlos Gardel feat. Terig Tucci": se busca primero con el artista principal.
 
-## 1.1.0
+## 0.3.2 — 2026-12-12
 
-- Added a lyrics-provider adapter with LRCLIB lookup, exact-match validation,
-  candidate disambiguation, timeout/error handling and source attribution.
-- Added `chordbinder fetch-lyrics "Title" "Artist"` to import lyrics into the
-  private `my-songbook/songs/` folder as ChordPro lines while preserving stanza
-  breaks. The AI workflow can then add researched chords and tabs.
-- Updated the song-building skill so page 1 prioritizes lyrics with chords and
-  page 2 contains chord diagrams and verified intro/riff/solo tablature.
-- The PDF renderer now suppresses the redundant lyrics QR when inline lyrics
-  are present, while preserving the QR fallback for chord-only sheets.
-- Added friendly notation aliases: `C` / `american`, `Do` / `latin`, and `H` /
-  `german` in CLI options and user configuration.
-- Added tests for lyrics lookup/import, aliases and the two-page print layout.
+- Las partes que se repiten sin acordes en la página (el estribillo escrito una sola vez con acordes) llevan
+  los acordes de su primera aparición, con una nota en la hoja.
+- Acordes unidos con guiones ("Bm-G-D-A") se leen como acordes.
+- Buscar un título pone primero la versión original (Soda Stereo antes que el cover de Coldplay).
+- Buscador por género: un tema por artista a la vez y las variantes de nombre del mismo artista
+  ("Piazzolla y su Quinteto", "Piazzolla & Pugliese") cuentan como uno, así la lista tiene variedad.
 
-## Known coverage limits
+## 0.3.1 — 2026-12-12
 
-LRCLIB is a best-effort initial lyrics source, not a complete catalog of every
-song. Chords, tabs and riffs still require reliable sources for the selected
-recording. Some complex writing systems also require additional font shaping
-support; see the language notes in the README files.
+- Líneas de acordes con una nota al final ("Bm G D A (2x)", "intro", "2 veces") ya no se pierden: con eso
+  De música ligera y Demoliendo hoteles salen completos.
+- "la la la" en la letra ya no se lee como acordes (Do/Re/Mi solo con mayúscula).
+- Tonalidad: si la página dice "A" pero los acordes giran en Am, gana Am; nunca más "Fsus4" como tonalidad.
+- Folklore sin rock colado (sinónimos más precisos y artistas ordenados por cuánto son de ese género);
+  en tango ya no entra electrotango.
+- Buscar un título muestra primero al artista original y famoso (Oasis antes que los covers).
+- Las notas de la hoja nombran las partes en el idioma elegido (no "Refrão").
+
+## 0.3.0 — 2026-12-12
+
+- **Agente de búsqueda**: si un tema no aparece en la primera fuente, sigue con las demás, lee la lista de
+  temas de cada artista y prueba otras formas de escribir título y artista ("(Remastered)", "Don't"/"Dont",
+  "Los …"). La app muestra cada paso en vivo ("no está acá, sigo buscando en…"); el CLI lo muestra en stderr.
+  Para en cuanto dos fuentes coinciden.
+- **Fuentes nuevas**: AcordesWeb (principal, ~390.000 temas), cifras.com.br (con la tonalidad original),
+  chords-and-tabs.net, guitaretab.com, guitartabs.cc y lyrics.ovh (letra). LaCuerda encuentra artistas
+  con otro nombre en el sitio (índice por letra) y la versión correcta del tema.
+- **Buscador por género, país y década**: busca primero los artistas (con sinónimos: folklore → zamba,
+  chacarera, chamamé…), los ordena por popularidad (ListenBrainz) y trae sus temas de esa década. Si no hay
+  nada, afloja un filtro y lo avisa: nunca más "0 temas" cuando hay resultados cercanos.
+- Acordes con paréntesis (A7(4), Em7(b5), C(9)) y respeto del `Crawl-delay` de cada sitio.
+- Plan B en la app: botón para buscar la página en Google y pegar la dirección.
+
+## 0.2.0 — 2026-12-11
+
+- App en Chrome (`chordbinder web`, `iniciar.bat`, `iniciar.command`): buscador por tema, artista, década,
+  género y país; ficha con nivel, notación y transporte en vivo; vista previa; imprimir y descargar las 2 hojas A4.
+- Colección personal en una carpeta (por defecto la de Google Drive para escritorio) y en Google Drive desde el
+  navegador (permiso `drive.file`).
+- Servidor local solo en 127.0.0.1, con control de Host y JSON obligatorio en los POST.
+
+## 0.1.1 — 2026-12-11
+
+- Las APIs públicas (MusicBrainz, LRCLIB) ya no se saltean por el robots.txt del sitio (pensado para crawlers):
+  `search` sin artista vuelve a listar versiones.
+- `search` explica por qué no encontró grabaciones (qué fuente falló y cómo).
+- Tests: archivos leídos como UTF-8 (fallaban en Windows con "Refrão").
+
+## 0.1.0 — 2026-12-11
+
+- Primera versión: paquete Python + skill de Claude Code.
+- Búsqueda de versiones en MusicBrainz con lista numerada para homónimos y versiones (en vivo, acústica).
+- Fuentes gratuitas: Cifra Club, LaCuerda, LRCLIB, cualquier URL (`--url`) o archivo (`--file`); degradación
+  elegante y respeto de robots.txt.
+- Cruce de fuentes: tonalidad de consenso (con cejilla), transporte, similitud con rapidfuzz, notas de
+  discrepancias y de letras incompletas; las tablaturas en otra tonalidad no se mezclan.
+- Niveles Principiante / Intermedio / Avanzado; notación Do, C y H; transposición.
+- PDF A4 de exactamente 2 páginas: letra con acordes sobre la sílaba; diagramas, rasgueo y tablaturas.
+- Rótulos en es, en, pt, fr, it, de.

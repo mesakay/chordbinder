@@ -1,3 +1,7 @@
-"""chordbinder: two-page guitar song sheets (chords + tabs) as printable PDFs."""
-__author__ = "Maximiliano del Cerro"
-__version__ = "1.2.3"
+"""ChordBinder: your own guitar songbook in any language.
+
+An agent finds and cross-checks chords and tabs from free public sources and
+prints clean two-page A4 PDFs (page 1: lyrics with chords, page 2: chord
+diagrams and riff tablature).
+"""
+__version__ = "0.3.5"

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChordBinder</title>
+  <link rel="icon" href="/static/pick.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="booting">
+  <!-- ============================== SPLASH (logo "loading") -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <svg class="splash-pick" viewBox="0 0 64 64" width="120" height="120" aria-hidden="true">
+        <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e07a45"/><stop offset="1" stop-color="#a7401b"/></linearGradient></defs>
+        <path class="pick-body" d="M32 60C20 48 6 34 6 20 6 10 17 4 32 4s26 6 26 16c0 14-14 28-26 40z" fill="url(#sg)" stroke="#fff3e6" stroke-width="2.5"/>
+        <path class="pick-line l1" d="M22 18h20" stroke="#fff3e6" stroke-width="2" stroke-linecap="round"/>
+        <path class="pick-line l2" d="M22 24h20" stroke="#fff3e6" stroke-width="2" stroke-linecap="round"/>
+        <path class="pick-line l3" d="M22 30h20" stroke="#fff3e6" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="splash-strings"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="splash-word">ChordBinder</div>
+      <div class="splash-bar"><span></span></div>
+      <p class="splash-msg" data-i18n="splash.loading">Afinando las cuerdas…</p>
+    </div>
+  </div>
+
+  <!-- ============================== LANGUAGE PICKER -->
+  <div id="langpick" class="langpick" hidden role="dialog" aria-modal="true" aria-labelledby="langpick-title">
+    <div class="langpick-card">
+      <img src="/static/pick.svg" alt="" width="44" height="44">
+      <h1 id="langpick-title">Elegí tu idioma</h1>
+      <p id="langpick-sub" class="langpick-sub">Choose your language · Escolha seu idioma · Choisis ta langue</p>
+      <div id="lang-options" class="lang-options"></div>
+      <label class="lang-remember"><input type="checkbox" id="lang-remember"> <span data-i18n="lang.remember">Recordar mi idioma y no volver a preguntar</span></label>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#/" data-view="search">
+      <img src="/static/pick.svg" alt="" width="30" height="30">
+      <span>ChordBinder</span> <small id="app-version" class="app-version"></small>
+    </a>
+    <nav>
+      <a href="#/" data-view="search" class="active"><span class="nav-ico" aria-hidden="true">⌕</span><span class="nav-txt" data-i18n="nav.search">Buscar</span></a>
+      <a href="#/coleccion" data-view="collection"><span class="nav-ico" aria-hidden="true">♫</span><span class="nav-txt" data-i18n="nav.collection">Mi colección</span> <span id="count" class="pill" hidden></span></a>
+      <button class="lang-btn" id="open-lang" data-i18n-title="lang.button" title="Idioma"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15.7 15.7 0 0 0-1.3-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3zm.8 2h3c.3 1.3.8 2.5 1.3 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.6C8.9 5.5 8.4 6.7 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.5-1.1 1-2.3 1.3-3.6h3a8 8 0 0 1-4.3 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4z"/></svg><b id="lang-code">ES</b></button>
+      <button class="icon-btn" id="open-settings" data-i18n-title="nav.settings" title="Ajustes" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ============================== SEARCH -->
+  <main id="view-search" class="view">
+    <section class="hero">
+      <h1 data-i18n="hero.title">¿Qué tema querés tocar hoy?</h1>
+      <p class="sub" data-i18n="hero.sub">Buscá por tema, artista, década, género o país. Armamos tus dos hojas A4: la letra con acordes y los diagramas con los riffs.</p>
+      <form id="search-form" class="searchbox" autocomplete="off">
+        <div class="mode" role="tablist">
+          <button type="button" data-mode="all" class="on" data-i18n="mode.all">Todo</button>
+          <button type="button" data-mode="title" data-i18n="mode.title">Tema</button>
+          <button type="button" data-mode="artist" data-i18n="mode.artist">Artista</button>
+        </div>
+        <input id="q" type="search" data-i18n-ph="ph.all" data-i18n-title="search.go" placeholder="" aria-label="Buscar">
+        <button class="btn primary" type="submit" data-i18n="search.go">Buscar</button>
+      </form>
+      <div class="filters">
+        <div class="filter-row">
+          <span class="label" data-i18n="f.decade">Década</span>
+          <div class="chips" id="decades"></div>
+        </div>
+        <div class="filter-row">
+          <span class="label" data-i18n="f.genre">Género</span>
+          <div class="chips" id="genres"></div>
+        </div>
+        <div class="filter-row">
+          <span class="label" data-i18n="f.country">País</span>
+          <div class="chips" id="countries"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-wrap">
+      <div class="results-head">
+        <h2 id="results-title" hidden></h2>
+        <button id="clear" class="btn ghost small" hidden data-i18n="clear">Limpiar filtros</button>
+      </div>
+      <div id="artist-results" class="artist-grid"></div>
+      <div id="results" class="grid"></div>
+      <div id="empty" class="empty" hidden></div>
+      <div class="more"><button id="more" class="btn ghost" hidden data-i18n="more">Ver más</button></div>
+      <div id="welcome" class="welcome">
+        <div class="welcome-card">
+          <div class="step">1</div><h3 data-i18n="w1.h">Buscá</h3><p data-i18n="w1.p"></p>
+        </div>
+        <div class="welcome-card">
+          <div class="step">2</div><h3 data-i18n="w2.h">Elegí tu nivel</h3><p data-i18n="w2.p"></p>
+        </div>
+        <div class="welcome-card">
+          <div class="step">3</div><h3 data-i18n="w3.h">Imprimí o guardá</h3><p data-i18n="w3.p"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== COLLECTION -->
+  <main id="view-collection" class="view" hidden>
+    <section class="collection-head">
+      <div>
+        <h1 data-i18n="col.title">Mi colección</h1>
+        <p class="sub" id="collection-where"></p>
+      </div>
+      <div class="collection-tools">
+        <input id="collection-filter" type="search" data-i18n-ph="col.filter">
+        <div class="mode small" id="collection-tabs">
+          <button type="button" data-src="local" class="on" data-i18n="col.local">En esta compu</button>
+          <button type="button" data-src="drive" data-i18n="col.drive">Google Drive</button>
+        </div>
+      </div>
+    </section>
+    <div id="drive-bar" class="drive-bar" hidden></div>
+    <div id="collection" class="grid"></div>
+    <div id="collection-empty" class="empty" hidden></div>
+  </main>
+
+  <!-- ============================== SONG DRAWER -->
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <button class="icon-btn close" id="close-drawer" data-i18n-title="close" aria-label="Cerrar">✕</button>
+    <div class="drawer-head">
+      <div id="d-tile" class="tile big"></div>
+      <div>
+        <h2 id="d-title"></h2>
+        <p id="d-artist" class="artist"></p>
+        <p id="d-meta" class="meta"></p>
+      </div>
+    </div>
+
+    <div id="options">
+      <div class="opt">
+        <span class="label" data-i18n="opt.level">Nivel</span>
+        <div class="segmented" id="level">
+          <button data-v="beginner"><b data-i18n="lvl.beginner">Principiante</b><small data-i18n="lvl.beginner.d"></small></button>
+          <button data-v="intermediate" class="on"><b data-i18n="lvl.intermediate">Intermedio</b><small data-i18n="lvl.intermediate.d"></small></button>
+          <button data-v="advanced"><b data-i18n="lvl.advanced">Avanzado</b><small data-i18n="lvl.advanced.d"></small></button>
+        </div>
+      </div>
+      <div class="opt">
+        <span class="label" data-i18n="opt.notation">Notación</span>
+        <div class="segmented compact" id="notation">
+          <button data-v="Do" class="on"><b>Do</b><small>Do · Re · Mi</small></button>
+          <button data-v="C"><b>C</b><small>C · D · E</small></button>
+          <button data-v="H"><b>H</b><small data-i18n="nt.H.d">alemana</small></button>
+        </div>
+      </div>
+      <details class="own-source">
+        <summary data-i18n="own.summary">¿Tenés tu propia página o texto de acordes?</summary>
+        <label><span data-i18n="own.url">Página web con los acordes</span> <input id="own-url" type="url" placeholder="https://…"></label>
+        <label><span data-i18n="own.text">…o pegá el texto (acordes sobre la letra o ChordPro)</span>
+          <textarea id="own-text" rows="6" data-i18n-ph="own.textPh"></textarea></label>
+      </details>
+      <button id="make" class="btn primary wide" data-i18n="make">Armar mis 2 hojas A4</button>
+    </div>
+
+    <div id="working" class="working" hidden>
+      <div class="strings"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p id="working-msg"></p>
+      <ol id="hunt-log" class="hunt-log" aria-live="polite"></ol>
+    </div>
+
+    <div id="failure" class="failure" hidden></div>
+
+    <div id="result" hidden>
+      <div class="result-meta" id="r-meta"></div>
+      <div class="quick">
+        <div class="segmented tiny" id="r-level">
+          <button data-v="beginner" data-i18n="lvl.beginner">Principiante</button><button data-v="intermediate" data-i18n="lvl.intermediate">Intermedio</button><button data-v="advanced" data-i18n="lvl.advanced">Avanzado</button>
+        </div>
+        <div class="segmented tiny" id="r-notation">
+          <button data-v="Do">Do</button><button data-v="C">C</button><button data-v="H">H</button>
+        </div>
+        <div class="transpose">
+          <button class="icon-btn" data-t="-1" data-i18n-title="tr.down">−</button>
+          <span id="r-key"></span>
+          <button class="icon-btn" data-t="1" data-i18n-title="tr.up">+</button>
+        </div>
+      </div>
+      <div class="preview"><iframe id="pdf" data-i18n-title="preview"></iframe></div>
+      <div class="actions">
+        <button id="print" class="btn primary" data-i18n="print">🖨  Imprimir</button>
+        <a id="download" class="btn" download data-i18n="download">Descargar PDF</a>
+        <button id="save-local" class="btn" data-i18n="save.local">Guardar en mi colección</button>
+        <button id="save-drive" class="btn drive" data-i18n="save.drive">Guardar en Google Drive</button>
+      </div>
+      <details class="notes" id="r-notes-wrap"><summary data-i18n="notes.summary">Cómo se armó (fuentes y ajustes)</summary><ul id="r-notes"></ul></details>
+    </div>
+  </aside>
+
+  <!-- ============================== SETTINGS -->
+  <dialog id="settings">
+    <form method="dialog" class="settings">
+      <h2 data-i18n="s.title">Ajustes</h2>
+      <label><span data-i18n="s.folder">Carpeta de tu colección</span>
+        <input id="s-folder" type="text" data-i18n-ph="s.folderPh">
+      </label>
+      <div id="s-drives" class="hint"></div>
+      <label><span data-i18n="s.notation">Notación por defecto</span>
+        <select id="s-notation"><option value="" data-i18n="s.notationAuto">Según el idioma</option><option>Do</option><option>C</option><option>H</option></select>
+      </label>
+      <label><span data-i18n="s.lang">Idioma</span>
+        <select id="s-lang"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="it">Italiano</option><option value="de">Deutsch</option></select>
+      </label>
+      <label><span data-i18n="s.client">Google Client ID</span>
+        <input id="s-client" type="text" placeholder="123…apps.googleusercontent.com">
+      </label>
+      <p class="hint" data-i18n="s.clientHint"></p>
+      <menu>
+        <button value="cancel" class="btn ghost" data-i18n="s.cancel">Cancelar</button>
+        <button id="s-save" value="ok" class="btn primary" data-i18n="s.save">Guardar</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+  <iframe id="printer" title="print" hidden></iframe>
+
+  <script src="/static/i18n.js"></script>
+  <script src="/static/drive.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

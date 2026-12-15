@@ -1,0 +1,83 @@
+Tono: Am
+Tempo: 92
+Compás: 4/4
+
+[Intro]
+Am  F  C  G
+
+[Estrofa 1]
+Am                 F
+Salgo temprano por la ruta del sur
+C                     G
+llevo la guitarra y un poco de luz
+Am                F
+cada kilómetro me enseña a cantar
+C                 G          E7
+que todo camino se vuelve un hogar
+
+[Estribillo]
+F            G            C       Am
+Ay, ruta del sur, no me dejes parar
+F            G              E7
+que el viento me empuja a volver a empezar
+F            G            C       Am
+Ay, ruta del sur, tu canción es igual
+Dm           E7           Am
+a la de mi pueblo al costado del mar
+
+[Estrofa 2]
+Am                F
+Paso por pueblos de adobe y de sal
+C                    G
+cruzo los ríos que no tienen final
+Am                 F
+y en cada fogón me regalan un son
+C                  G         E7
+que guardo en el fondo de mi corazón
+
+[Estribillo]
+F            G            C       Am
+Ay, ruta del sur, no me dejes parar
+F            G              E7
+que el viento me empuja a volver a empezar
+F            G            C       Am
+Ay, ruta del sur, tu canción es igual
+Dm           E7           Am
+a la de mi pueblo al costado del mar
+
+[Puente]
+Dm7          G7
+Y si un día me pierdo
+Cmaj7        Fmaj7
+buscame en el horizonte
+Bm7b5        E7sus4  E7
+donde nace la noche
+
+[Estribillo]
+F            G            C       Am
+Ay, ruta del sur, no me dejes parar
+F            G              E7
+que el viento me empuja a volver a empezar
+F            G            C       Am
+Ay, ruta del sur, tu canción es igual
+Dm           E7           Am
+a la de mi pueblo al costado del mar
+
+[Final]
+Am  F  C  G  Am
+
+[Riff principal]
+e|---------------------|---------------------|
+B|-----1-----1---------|-----1-----0---------|
+G|---2-----2-----2h4---|---0-----0-----0-----|
+D|---------------------|---------------------|
+A|-0-------------------|---------------------|
+E|---------------------|-1---------3/5-------|
+
+[Riff del puente]
+e|-------0-------------|---------0-----------|
+B|-----1---1-----------|-------1---1---------|
+G|---2-------2b4r2-----|-----0-------0-------|
+D|-3-------------------|---3-----------------|
+A|---------------------|---------------------|
+E|---------------------|---------------------|
